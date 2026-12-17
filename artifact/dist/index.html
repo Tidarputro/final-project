@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruang Evaluasi Komisaris</title>
+  <meta name="claude:search" content="Aplikasi evaluasi dewan komisaris untuk perusahaan keluarga. Pemegang saham, komisaris, dan konsultan masuk dengan akun demo, mengisi penilaian dua arah, lalu melihat ringkasan perbandingan, panduan sesi tatap muka, dan laporan PDF. Tampilan hijau tua dan krem dalam Bahasa Indonesia.">
+  <style>:root{color-scheme:light}</style>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4d3f'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23f3e9d2' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+:root {
+  --green: #1f4d3f;
+  --green-2: #2e6b58;
+  --green-soft: #e6efe9;
+  --cream: #faf6ee;
+  --sand: #f3e9d2;
+  --ink: #1f2522;
+  --muted: #5d6762;
+  --line: #ddd6c6;
+  --gold: #a8741a;
+  --gold-soft: #f7ecd6;
+  --red: #9b3b2f;
+  --red-soft: #f6e3df;
+  --blue: #2f5d86;
+  --blue-soft: #e3ecf5;
+  --card: #ffffff;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(31, 37, 34, .06), 0 4px 18px rgba(31, 37, 34, .06);
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body {
+  margin: 0; background: var(--cream); color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.25; color: var(--green); }
+h1 { font-size: 1.9rem; margin: .2rem 0 .6rem; }
+h2 { font-size: 1.35rem; margin: 1.8rem 0 .6rem; }
+h3 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+p { margin: .4rem 0 .8rem; }
+a { color: var(--green-2); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 1.4rem 1.2rem 4rem; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .8rem 1.4rem; background: var(--green); color: #fff;
+}
+.brand { display: flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-family: Georgia, serif; font-size: 1.15rem; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--sand); position: relative; }
+.brand-mark::after { content: ""; position: absolute; left: 8px; top: 4px; width: 7px; height: 13px; border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#userbox { display: flex; align-items: center; gap: .8rem; font-size: .9rem; }
+#userbox .who { text-align: right; line-height: 1.25; }
+#userbox .who small { opacity: .8; display: block; }
+.notice { background: var(--gold-soft); color: #6b4a10; font-size: .85rem; padding: .5rem 1.4rem; text-align: center; border-bottom: 1px solid #ead8b0; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; box-shadow: var(--shadow); margin: 1rem 0; }
+.card.soft { background: var(--green-soft); border-color: #cddfd3; box-shadow: none; }
+.card.gold { background: var(--gold-soft); border-color: #ead8b0; box-shadow: none; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+.lead { font-size: 1.08rem; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: .4rem; justify-content: center;
+  font: inherit; font-weight: 600; font-size: .95rem; padding: .6rem 1.1rem; border-radius: 10px;
+  border: 1px solid var(--green); background: var(--green); color: #fff; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--green-2); }
+.btn.secondary { background: #fff; color: var(--green); }
+.btn.secondary:hover { background: var(--green-soft); }
+.btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); padding: .35rem .8rem; font-size: .85rem; }
+.btn.danger { background: #fff; color: var(--red); border-color: #d8b2aa; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+
+label.field { display: block; margin: .8rem 0; font-weight: 600; }
+input[type=text], input[type=password], textarea {
+  width: 100%; font: inherit; padding: .65rem .8rem; border: 1px solid #c9c1b0; border-radius: 10px; background: #fff; margin-top: .3rem;
+}
+textarea { min-height: 88px; resize: vertical; font-weight: 400; }
+input:focus, textarea:focus, .btn:focus-visible, .scale label:focus-within { outline: 3px solid #9cc4b3; outline-offset: 1px; }
+
+.login { max-width: 460px; margin: 2rem auto; }
+.demo-list { list-style: none; padding: 0; margin: .4rem 0 0; }
+.demo-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.demo-list button { font: inherit; font-size: .85rem; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: .2rem .6rem; cursor: pointer; }
+.error { background: var(--red-soft); color: var(--red); padding: .6rem .9rem; border-radius: 10px; margin: .6rem 0; }
+.ok { background: var(--green-soft); color: var(--green); padding: .6rem .9rem; border-radius: 10px; margin: .6rem 0; }
+
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.step { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.step .num { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--sand); color: var(--green); display: grid; place-items: center; font-weight: 700; }
+.step.done .num { background: var(--green); color: #fff; }
+.step .body { flex: 1; }
+.step .body h3 { margin: 0 0 .2rem; }
+
+.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: .12rem .55rem; border-radius: 999px; background: #eee; color: #444; white-space: nowrap; }
+.pill.terkirim, .pill.kekuatan { background: var(--green-soft); color: var(--green); }
+.pill.draf, .pill.selaras { background: var(--blue-soft); color: var(--blue); }
+.pill.belum { background: #efece4; color: var(--muted); }
+.pill.beda_tinggi, .pill.kembang { background: var(--gold-soft); color: #7a5410; }
+.pill.beda_rendah { background: var(--blue-soft); color: var(--blue); }
+.pill.belum_satu_suara { background: var(--red-soft); color: var(--red); }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.tbl th, .tbl td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+.tbl-wrap { overflow-x: auto; }
+
+.q { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; margin: .9rem 0; }
+.q.missing { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+.q .dim { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gold); font-weight: 700; }
+.q .stmt { font-size: 1.05rem; font-weight: 600; margin: .2rem 0 .7rem; }
+.scale { display: flex; flex-wrap: wrap; gap: .45rem; }
+.scale label { position: relative; cursor: pointer; }
+.scale input { position: absolute; opacity: 0; }
+.scale span { display: block; border: 1px solid #c9c1b0; border-radius: 10px; padding: .4rem .75rem; font-size: .9rem; background: #fff; text-align: center; min-width: 92px; }
+.scale span b { display: block; font-size: 1.05rem; }
+.scale input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+.scale .unknown span { border-style: dashed; color: var(--muted); }
+.note-label { font-size: .9rem; font-weight: 600; margin-top: .8rem; display: block; color: var(--muted); }
+.sticky-bar { position: sticky; bottom: 0; background: rgba(250, 246, 238, .96); border-top: 1px solid var(--line); padding: .8rem 0; margin-top: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.sticky-bar .grow { flex: 1; font-size: .9rem; color: var(--muted); }
+
+.compare { display: grid; grid-template-columns: 1fr 230px; gap: .8rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--line); }
+.compare:first-of-type { border-top: 0; }
+.bar { position: relative; height: 44px; background: linear-gradient(to right, #f1ece0 0, #f1ece0 100%); border-radius: 8px; }
+.bar .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: #ddd4c1; }
+.bar .mk { position: absolute; top: 2px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; }
+.bar .mk.self { background: var(--gold); top: 20px; }
+.bar .mk.ps { background: var(--green); border-radius: 5px; }
+.legend { display: flex; gap: 1rem; font-size: .85rem; color: var(--muted); align-items: center; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: .3rem; }
+.legend i.ps { border-radius: 3px; background: var(--green); }
+.legend i.self { background: var(--gold); }
+details { margin-top: .4rem; }
+details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; font-weight: 600; }
+.quote { border-left: 3px solid var(--sand); padding: .2rem .8rem; margin: .4rem 0; font-size: .92rem; }
+.quote b { color: var(--muted); font-weight: 600; font-size: .82rem; display: block; }
+
+.stats { display: flex; gap: 1rem; flex-wrap: wrap; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .7rem 1rem; min-width: 150px; }
+.stat .v { font-size: 1.6rem; font-weight: 700; color: var(--green); font-family: Georgia, serif; }
+.stat .l { font-size: .82rem; color: var(--muted); }
+
+.tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0; }
+.tabs button { font: inherit; font-weight: 600; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--muted); }
+.tabs button.on { background: var(--green); color: #fff; border-color: var(--green); }
+
+.script { background: #fffdf8; border: 1px dashed #d8c9a5; border-radius: 12px; padding: 1rem 1.2rem; font-family: Georgia, serif; font-size: 1.02rem; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline > li { position: relative; padding: 0 0 1.1rem 1.6rem; border-left: 2px solid var(--sand); margin-left: .5rem; }
+.timeline > li::before { content: ""; position: absolute; left: -8px; top: .35rem; width: 14px; height: 14px; border-radius: 50%; background: var(--green); }
+.timeline .dur { font-size: .8rem; color: var(--gold); font-weight: 700; }
+
+.quiz .opt { display: block; margin: .3rem 0; }
+.quiz .fb { font-size: .9rem; margin-top: .3rem; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+.toc a { font-size: .85rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .2rem .7rem; text-decoration: none; }
+
+.modal { position: fixed; inset: 0; background: rgba(20, 30, 25, .45); display: grid; place-items: center; padding: 1rem; z-index: 20; }
+.modal[hidden] { display: none; }
+.modal .box { background: #fff; border-radius: var(--radius); padding: 1.4rem; max-width: 480px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+.loading { color: var(--muted); padding: 2rem 0; }
+
+@media (max-width: 640px) {
+  html { font-size: 16px; }
+  .compare { grid-template-columns: 1fr; }
+  .topbar { padding: .7rem 1rem; }
+  #userbox .who { display: none; }
+}
+@media print {
+  .topbar, .notice, .actions, .sticky-bar, .tabs, #userbox { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Ruang Evaluasi Komisaris</span>
+    </a>
+    <div id="userbox"></div>
+  </header>
+  <div class="notice" role="note">
+    Prototipe untuk tugas kelas dengan data fiktif. Isi pertanyaan dan panduan perlu ditinjau oleh praktisi tata kelola perusahaan sebelum dipakai untuk klien nyata.
+  </div>
+  <main id="app" class="wrap" aria-live="polite"></main>
+  <div id="modal" class="modal" hidden></div>
+  <script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // public/js/content.js
+  function questionsFor(subjectId) {
+    const p = person(subjectId);
+    if (!p || p.role !== "komisaris") return [];
+    return [...COMMON, ...p.type === "independen" ? INDEPENDEN : KELUARGA];
+  }
+  function fillName(text, subjectId) {
+    return text.replace("{nama}", person(subjectId)?.short || "");
+  }
+  var PEOPLE, COMMISSIONERS, SHAREHOLDERS, person, SCALE, COMMON, INDEPENDEN, KELUARGA, OPEN;
+  var init_content = __esm({
+    "public/js/content.js"() {
+      PEOPLE = [
+        { id: "konsultan", name: "Konsultan Pendamping", short: "Konsultan", role: "konsultan", roleLabel: "Konsultan / Fasilitator" },
+        { id: "kom_independen", name: "Bapak Hendra Wijaya", short: "Pak Hendra", role: "komisaris", type: "independen", roleLabel: "Komisaris Independen" },
+        { id: "kom_keluarga", name: "Ibu Ratna Santoso", short: "Bu Ratna", role: "komisaris", type: "keluarga", roleLabel: "Komisaris dari Keluarga" },
+        { id: "ps_andi", name: "Andi Santoso", short: "Andi", role: "pemegang_saham", roleLabel: "Pemegang Saham" },
+        { id: "ps_bunga", name: "Bunga Santoso", short: "Bunga", role: "pemegang_saham", roleLabel: "Pemegang Saham" },
+        { id: "ps_citra", name: "Citra Santoso", short: "Citra", role: "pemegang_saham", roleLabel: "Pemegang Saham" }
+      ];
+      COMMISSIONERS = PEOPLE.filter((p) => p.role === "komisaris");
+      SHAREHOLDERS = PEOPLE.filter((p) => p.role === "pemegang_saham");
+      person = (id) => PEOPLE.find((p) => p.id === id);
+      SCALE = [
+        { v: 1, label: "Belum terlihat" },
+        { v: 2, label: "Kadang-kadang" },
+        { v: 3, label: "Cukup" },
+        { v: 4, label: "Baik" },
+        { v: 5, label: "Sangat baik" }
+      ];
+      COMMON = [
+        {
+          id: "q1",
+          dim: "Pemahaman bisnis dan arah strategis",
+          self: "Saya memahami model bisnis, risiko utama, dan arah jangka panjang perusahaan.",
+          other: "{nama} memahami model bisnis, risiko utama, dan arah jangka panjang perusahaan."
+        },
+        {
+          id: "q2",
+          dim: "Pemahaman bisnis dan arah strategis",
+          self: "Saya memberi masukan yang membantu direksi dalam keputusan strategis penting.",
+          other: "{nama} memberi masukan yang membantu direksi dalam keputusan strategis penting."
+        },
+        {
+          id: "q3",
+          dim: "Pengawasan dan nasihat kepada direksi",
+          self: "Saya mengawasi kinerja direksi secara teratur (target, laporan keuangan, risiko) tanpa ikut menjalankan operasional sehari-hari.",
+          other: "{nama} mengawasi kinerja direksi secara teratur (target, laporan keuangan, risiko) tanpa ikut menjalankan operasional sehari-hari."
+        },
+        {
+          id: "q4",
+          dim: "Pengawasan dan nasihat kepada direksi",
+          self: "Saya mengajukan pertanyaan kritis dan meminta data ketika ada hal yang perlu diperjelas.",
+          other: "{nama} mengajukan pertanyaan kritis dan meminta data ketika ada hal yang perlu diperjelas."
+        },
+        {
+          id: "q5",
+          dim: "Keterlibatan dan kesiapan",
+          self: "Saya hadir dan siap (sudah membaca materi) dalam rapat dewan komisaris dan rapat gabungan dengan direksi.",
+          other: "{nama} hadir dan siap (sudah membaca materi) dalam rapat dewan komisaris dan rapat gabungan dengan direksi."
+        },
+        {
+          id: "q6",
+          dim: "Integritas dan tata kelola",
+          self: "Saya menjaga kerahasiaan perusahaan dan terbuka menyampaikan bila ada potensi benturan kepentingan.",
+          other: "{nama} menjaga kerahasiaan perusahaan dan terbuka menyampaikan bila ada potensi benturan kepentingan."
+        },
+        {
+          id: "q7",
+          dim: "Hubungan dengan pemegang saham",
+          self: "Saya berkomunikasi dengan pemegang saham secara terbuka dan mudah dipahami.",
+          other: "{nama} berkomunikasi dengan pemegang saham secara terbuka dan mudah dipahami."
+        },
+        {
+          id: "q8",
+          dim: "Hubungan dengan pemegang saham",
+          self: "Saya membantu generasi penerus keluarga memahami bisnis dan tata kelola perusahaan.",
+          other: "{nama} membantu generasi penerus keluarga memahami bisnis dan tata kelola perusahaan."
+        }
+      ];
+      INDEPENDEN = [
+        {
+          id: "qi1",
+          dim: "Khusus komisaris independen",
+          self: "Saya menyampaikan pandangan objektif, termasuk ketika pandangan saya berbeda dengan keinginan keluarga atau direksi.",
+          other: "{nama} menyampaikan pandangan objektif, termasuk ketika berbeda dengan keinginan keluarga atau direksi."
+        },
+        {
+          id: "qi2",
+          dim: "Khusus komisaris independen",
+          self: "Saya menjaga independensi: tidak memiliki hubungan usaha atau keluarga yang dapat memengaruhi penilaian saya.",
+          other: "{nama} menjaga independensi dan tidak terlihat memiliki hubungan yang dapat memengaruhi penilaiannya."
+        }
+      ];
+      KELUARGA = [
+        {
+          id: "qk1",
+          dim: "Khusus komisaris dari keluarga",
+          self: "Saya memisahkan kepentingan pribadi atau cabang keluarga saya dari kepentingan perusahaan.",
+          other: "{nama} memisahkan kepentingan pribadi atau cabang keluarganya dari kepentingan perusahaan."
+        },
+        {
+          id: "qk2",
+          dim: "Khusus komisaris dari keluarga",
+          self: "Saya menjembatani aspirasi keluarga dengan kebutuhan perusahaan secara adil bagi semua pemegang saham.",
+          other: "{nama} menjembatani aspirasi keluarga dengan kebutuhan perusahaan secara adil bagi semua pemegang saham."
+        }
+      ];
+      OPEN = [
+        {
+          id: "o1",
+          self: "Kontribusi apa dari saya selama setahun terakhir yang menurut saya paling bernilai bagi perusahaan?",
+          other: "Kontribusi apa dari {nama} selama setahun terakhir yang paling Anda hargai?"
+        },
+        {
+          id: "o2",
+          self: "Satu hal apa yang ingin saya tingkatkan tahun depan, dan dukungan apa yang saya butuhkan dari pemegang saham atau perusahaan?",
+          other: "Satu hal apa yang Anda harapkan dapat ditingkatkan {nama} tahun depan, dan dukungan apa yang bisa diberikan keluarga?"
+        }
+      ];
+    }
+  });
+
+  // public/js/tags.js
+  var TAGS;
+  var init_tags = __esm({
+    "public/js/tags.js"() {
+      TAGS = {
+        kekuatan: { label: "Kekuatan", advice: "Sampaikan apresiasi dengan contoh konkret di awal sesi." },
+        kembang: { label: "Area pengembangan bersama", advice: "Kedua sisi sepakat masih bisa ditingkatkan. Sepakati satu langkah konkret dan dukungan yang dibutuhkan." },
+        beda_tinggi: { label: "Persepsi berbeda", advice: "Penilaian diri lebih tinggi dari pandangan pemegang saham. Bahas dengan pertanyaan terbuka dan minta contoh dari kedua sisi, tanpa menyalahkan." },
+        beda_rendah: { label: "Kontribusi belum disadari", advice: "Pemegang saham menilai lebih tinggi dari penilaian diri. Sampaikan pengakuan dan ceritakan contoh yang dirasakan keluarga." },
+        selaras: { label: "Selaras", advice: "Pandangan kedua sisi cukup dekat. Cukup dikonfirmasi singkat." },
+        belum_satu_suara: { label: "Pemegang saham belum satu suara", advice: "Samakan pandangan dulu dalam pertemuan internal pemegang saham sebelum sesi dengan komisaris." }
+      };
+    }
+  });
+
+  // public/js/prep.js
+  var PREP_HTML, QUIZ;
+  var init_prep = __esm({
+    "public/js/prep.js"() {
+      PREP_HTML = `
+<nav class="toc" aria-label="Daftar isi">
+  <a href="#m1" data-jump>1. Mengapa evaluasi</a>
+  <a href="#m2" data-jump>2. Peran dewan komisaris</a>
+  <a href="#m3" data-jump>3. Independen dan keluarga</a>
+  <a href="#m4" data-jump>4. Pantas dan tidak pantas dinilai</a>
+  <a href="#m5" data-jump>5. Cara memberi penilaian</a>
+  <a href="#m6" data-jump>6. Contoh kalimat sopan</a>
+  <a href="#m7" data-jump>7. Latihan singkat</a>
+</nav>
+
+<section class="card" id="m1">
+  <h2>1. Mengapa evaluasi komisaris penting</h2>
+  <p>Dewan komisaris mewakili kepentingan pemegang saham dalam mengawasi dan menasihati direksi. Evaluasi berkala membantu tiga hal:</p>
+  <ul>
+    <li>Komisaris mengetahui harapan keluarga pemegang saham secara jelas.</li>
+    <li>Keluarga memahami kontribusi komisaris yang selama ini mungkin tidak terlihat.</li>
+    <li>Kedua pihak menyepakati langkah perbaikan untuk tahun berikutnya.</li>
+  </ul>
+  <p class="lead"><b>Tujuan evaluasi ini adalah belajar dan memperbaiki bersama, bukan menghakimi.</b> Banyak komisaris adalah tokoh senior yang sudah lama mendampingi keluarga. Evaluasi yang baik justru menunjukkan rasa hormat, karena keluarga menganggap peran beliau penting.</p>
+</section>
+
+<section class="card" id="m2">
+  <h2>2. Peran dewan komisaris</h2>
+  <p>Undang-Undang No. 40 Tahun 2007 tentang Perseroan Terbatas (Pasal 108) menyebut dewan komisaris melakukan <b>pengawasan</b> atas kebijakan pengurusan perseroan dan <b>memberi nasihat</b> kepada direksi. Dalam praktik, artinya:</p>
+  <div class="grid">
+    <div><h3>Yang dilakukan komisaris</h3>
+      <ul>
+        <li>Mengawasi strategi, target, dan kinerja direksi.</li>
+        <li>Menelaah laporan keuangan dan risiko utama.</li>
+        <li>Memberi nasihat dan pandangan dari pengalamannya.</li>
+        <li>Menjaga kepentingan semua pemegang saham secara adil.</li>
+      </ul></div>
+    <div><h3>Yang bukan tugas komisaris</h3>
+      <ul>
+        <li>Menjalankan operasional sehari-hari (itu tugas direksi).</li>
+        <li>Memberi instruksi langsung kepada karyawan atau manajer.</li>
+        <li>Mewakili kepentingan satu cabang keluarga saja.</li>
+      </ul></div>
+  </div>
+  <p class="small muted">Rujukan hukum di modul ini ringkas dan umum. Rujukan lengkap (anggaran dasar, family constitution, dan peraturan terkait) direncanakan pada tahap 2.</p>
+</section>
+
+<section class="card" id="m3">
+  <h2>3. Komisaris independen dan komisaris dari keluarga</h2>
+  <div class="grid">
+    <div class="card soft">
+      <h3>Komisaris independen</h3>
+      <p>Berasal dari luar keluarga dan tidak memiliki hubungan usaha atau kekerabatan dengan pemegang saham utama maupun direksi.</p>
+      <p><b>Nilai utamanya:</b> pandangan objektif dari luar, pengalaman industri, dan keberanian menyampaikan pendapat yang berbeda.</p>
+      <p class="small muted">Untuk perusahaan terbuka, keberadaannya diatur OJK. Untuk perusahaan keluarga tertutup, ini praktik tata kelola yang baik.</p>
+    </div>
+    <div class="card gold">
+      <h3>Komisaris dari keluarga</h3>
+      <p>Anggota keluarga yang duduk di dewan komisaris. Membawa nilai dan visi keluarga ke dalam perusahaan.</p>
+      <p><b>Nilai utamanya:</b> menjembatani keluarga dan bisnis serta menjaga kesinambungan nilai keluarga.</p>
+      <p><b>Tantangannya:</b> memisahkan peran sebagai anggota keluarga, pemegang saham, dan komisaris.</p>
+    </div>
+  </div>
+  <p>Karena perannya berbeda, aplikasi ini memakai pertanyaan umum yang sama untuk keduanya, ditambah dua pertanyaan khusus sesuai jenis komisaris.</p>
+</section>
+
+<section class="card" id="m4">
+  <h2>4. Hal yang pantas dan tidak pantas dinilai</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Pantas dinilai (terkait peran)</th><th>Tidak pantas dinilai</th></tr></thead>
+    <tbody>
+      <tr><td>Kehadiran dan kesiapan dalam rapat</td><td>Usia, kesehatan, atau kehidupan pribadi</td></tr>
+      <tr><td>Kualitas pertanyaan dan nasihat kepada direksi</td><td>Agama, suku, atau gaya hidup</td></tr>
+      <tr><td>Pengawasan atas risiko dan laporan keuangan</td><td>Senioritas atau hubungan kekerabatan sebagai dasar nilai</td></tr>
+      <tr><td>Integritas dan keterbukaan soal benturan kepentingan</td><td>Hasil kerja operasional yang menjadi tanggung jawab direksi</td></tr>
+      <tr><td>Komunikasi dengan pemegang saham</td><td>Kabar burung atau cerita orang lain yang tidak Anda lihat sendiri</td></tr>
+      <tr><td>Objektivitas (komisaris independen) dan pemisahan kepentingan (komisaris keluarga)</td><td>Selera pribadi, misalnya \u201Csaya kurang suka cara beliau bicara\u201D, tanpa dampak pada peran</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="m5">
+  <h2>5. Cara memberi penilaian yang adil</h2>
+  <ol>
+    <li><b>Nilai perilaku yang Anda lihat langsung</b>, misalnya dalam rapat atau komunikasi resmi.</li>
+    <li><b>Beri contoh konkret</b> di kolom penjelasan: kapan, dalam situasi apa, apa dampaknya.</li>
+    <li><b>Jujur bila belum tahu.</b> Pilih \u201CBelum tahu\u201D dan jelaskan alasannya. Itu lebih baik daripada menebak.</li>
+    <li><b>Fokus ke depan.</b> Sampaikan harapan dan dukungan yang bisa diberikan, bukan hanya kekurangan.</li>
+    <li><b>Isi secara mandiri.</b> Jangan menyamakan jawaban dengan saudara. Perbedaan pandangan justru berguna dan akan dibahas bersama konsultan.</li>
+  </ol>
+  <p>Skala penilaian: <b>1</b> Belum terlihat, <b>2</b> Kadang-kadang, <b>3</b> Cukup, <b>4</b> Baik, <b>5</b> Sangat baik.</p>
+</section>
+
+<section class="card" id="m6">
+  <h2>6. Contoh kalimat sopan</h2>
+  <p>Gunakan sapaan Bapak atau Ibu, ucapkan terima kasih, dan sampaikan pengamatan sebagai harapan.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Sebaiknya dihindari</th><th>Lebih baik disampaikan</th></tr></thead>
+    <tbody>
+      <tr><td>\u201CBapak jarang memberi masukan.\u201D</td><td>\u201CKami berharap bisa lebih sering mendengar pandangan Bapak saat membahas strategi, misalnya ketika rencana ekspansi dibahas.\u201D</td></tr>
+      <tr><td>\u201CIbu terlalu ikut campur operasional.\u201D</td><td>\u201CKami melihat beberapa kali Ibu memberi arahan langsung kepada manajer. Mungkin bisa kita diskusikan bagaimana masukan Ibu disalurkan melalui direksi.\u201D</td></tr>
+      <tr><td>\u201CPenjelasan Bapak sulit dimengerti.\u201D</td><td>\u201CKami yang lebih muda kadang belum bisa mengikuti istilah teknisnya. Apakah Bapak berkenan memberi contoh yang lebih sederhana?\u201D</td></tr>
+      <tr><td>\u201CBapak tidak independen.\u201D</td><td>\u201CBagaimana Bapak menjaga objektivitas ketika ada usulan keluarga yang berbeda dengan pandangan Bapak?\u201D</td></tr>
+      <tr><td>\u201CKenapa Ibu tidak membaca laporan?\u201D</td><td>\u201CDukungan apa yang bisa membantu Ibu mempelajari materi rapat lebih awal?\u201D</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Kalimat pembuka yang bisa dipakai</h3>
+  <ul>
+    <li>\u201CTerima kasih atas waktu dan pengalaman yang Bapak/Ibu berikan kepada perusahaan.\u201D</li>
+    <li>\u201CMohon izin menyampaikan pandangan kami. Kami masih belajar, jadi mohon dimaklumi bila ada yang kurang tepat.\u201D</li>
+    <li>\u201CYang kami sampaikan ini harapan agar kita bisa lebih baik bersama.\u201D</li>
+  </ul>
+</section>
+
+<section class="card" id="m7">
+  <h2>7. Latihan singkat</h2>
+  <div class="quiz" id="quiz"></div>
+</section>
+`;
+      QUIZ = [
+        {
+          q: "Komisaris independen sering datang terlambat ke rapat dan belum membaca materi. Apakah ini pantas dinilai?",
+          opts: ["Ya, karena terkait kesiapan dalam menjalankan peran", "Tidak, karena beliau lebih senior"],
+          correct: 0,
+          fb: ["Tepat. Kehadiran dan kesiapan adalah bagian dari peran komisaris.", "Senioritas tidak membuat perilaku terkait peran menjadi tidak boleh dinilai. Sampaikan dengan sopan."]
+        },
+        {
+          q: "Penjualan kuartal lalu turun. Apakah Anda menurunkan nilai komisaris karena hal itu?",
+          opts: ["Ya, komisaris bertanggung jawab atas penjualan", "Tidak langsung. Nilai apakah komisaris mengawasi dan menanyakan penyebabnya kepada direksi"],
+          correct: 1,
+          fb: ["Hasil operasional adalah tanggung jawab direksi. Yang dinilai dari komisaris adalah kualitas pengawasannya.", "Tepat. Fokus pada peran pengawasan, bukan hasil operasional."]
+        },
+        {
+          q: "Mana kalimat yang lebih tepat untuk kolom penjelasan?",
+          opts: ["\u201CIbu kurang paham bisnis.\u201D", "\u201CDalam rapat Maret, kami berharap Ibu menanyakan data pendukung sebelum menyetujui anggaran.\u201D"],
+          correct: 1,
+          fb: ["Kalimat ini menilai pribadi dan tidak memberi contoh. Coba sampaikan situasi konkret dan harapan.", "Tepat. Ada contoh konkret dan disampaikan sebagai harapan."]
+        }
+      ];
+    }
+  });
+
+  // public/js/guide.js
+  function buildGuide(s) {
+    const p = person(s.subject);
+    const sapa = p.type === "keluarga" ? "Ibu" : "Bapak";
+    const items = s.items.map((i) => ({ ...i, _sapa: sapa }));
+    const needInternal = items.some((i) => i.tags.includes("belum_satu_suara"));
+    const before = [
+      "Kirim ringkasan kepada pemegang saham 2 sampai 3 hari sebelum sesi, dan pastikan mereka sudah membacanya.",
+      needInternal ? "Adakan pertemuan internal pemegang saham (sekitar 30 menit) karena ada butir yang pandangannya belum satu suara. Sepakati pesan utama dan siapa juru bicara untuk tiap butir." : "Sepakati siapa juru bicara pemegang saham untuk tiap butir pembahasan.",
+      `Minta waktu ${s.short} sekitar 60 sampai 90 menit di tempat yang tenang dan netral. Sampaikan bahwa sesi ini bersifat dialog, bukan penilaian satu arah.`,
+      "Siapkan salinan ringkasan untuk semua peserta dan lembar kesepakatan pengembangan."
+    ];
+    const opening = `${sapa} ${p.name.split(" ").slice(1).join(" ")} yang kami hormati, terima kasih telah meluangkan waktu hari ini. Sesi ini adalah bagian dari evaluasi tahunan dewan komisaris yang baru pertama kali dilakukan keluarga. Tujuannya bukan menilai pribadi, melainkan saling memahami harapan dan menyepakati langkah bersama agar peran ${sapa} semakin memberi manfaat bagi perusahaan dan keluarga. ${sapa} sudah lebih dulu mengisi penilaian diri, dan para pemegang saham telah menjawab pertanyaan yang sama. Hari ini kita akan melihat kedua sudut pandang itu bersama. Saya akan memandu agar diskusi berjalan tertib dan saling menghormati. Apakah ${sapa} berkenan kita mulai?`;
+    const rules = [
+      "Satu orang berbicara pada satu waktu. Fasilitator mengatur giliran.",
+      "Bicara tentang perilaku dan peran, bukan tentang pribadi.",
+      "Gunakan contoh konkret dan sampaikan sebagai harapan.",
+      "Isi pembicaraan bersifat rahasia di antara peserta."
+    ];
+    const strengths = s.strengths.map((i) => ({
+      text: i.text,
+      line: `\u201CKami mengapresiasi ${sapa} dalam hal ini: ${i.text.charAt(0).toLowerCase() + i.text.slice(1)}\u201D`
+    }));
+    const discuss = s.priorities.map((i) => ({
+      text: i.text,
+      self: i.self,
+      avg: i.avg,
+      prompts: i.tags.filter((t2) => TAG_Q[t2]).map((t2) => TAG_Q[t2]({ ...i, _sapa: sapa }))
+    }));
+    const order = [
+      { dur: "5 menit", title: "Pembukaan", body: "Bacakan skrip pembukaan dan sepakati aturan diskusi." },
+      { dur: "10 menit", title: "Apresiasi", body: strengths.length ? "Mulai dari kekuatan agar suasana hangat. Juru bicara pemegang saham menyampaikan apresiasi dengan contoh." : "Belum ada butir kekuatan yang jelas dari data. Mulai dengan ucapan terima kasih atas kontribusi umum." },
+      { dur: "10 menit", title: `Refleksi ${s.short}`, body: `Persilakan ${s.short} menceritakan kontribusi yang paling bernilai menurut beliau dan hal yang ingin ditingkatkan (jawaban pertanyaan terbuka).` },
+      { dur: "25 menit", title: "Pembahasan perbedaan persepsi", body: discuss.length ? "Bahas paling banyak tiga butir prioritas di bawah. Dengarkan sudut pandang komisaris lebih dulu, lalu pemegang saham." : "Pandangan kedua sisi cukup selaras. Gunakan waktu untuk mendalami harapan ke depan." },
+      { dur: "15 menit", title: "Kesepakatan pengembangan", body: "Sepakati 1 sampai 3 langkah konkret: apa yang dilakukan, dukungan apa dari keluarga atau perusahaan, dan kapan ditinjau." },
+      { dur: "5 menit", title: "Penutup", body: `Rangkum kesepakatan, ucapkan terima kasih kepada ${s.short}, dan sampaikan jadwal tindak lanjut.` }
+    ];
+    const closing = `Terima kasih ${sapa} atas keterbukaan dan waktu yang diberikan. Kami akan merangkum kesepakatan hari ini secara tertulis dan mengirimkannya kepada ${sapa} untuk dikonfirmasi. Kita tinjau kembali perkembangannya dalam enam bulan.`;
+    const avoid = [
+      ["Membandingkan dengan komisaris lain", "Fokus pada peran dan harapan untuk komisaris ini saja."],
+      ["Menyebut nama pemegang saham yang memberi nilai rendah", "Sampaikan sebagai pandangan pemegang saham secara bersama."],
+      ["Memperdebatkan angka", "Gunakan angka sebagai pemicu diskusi, lalu minta contoh."],
+      ["Membahas semua butir sekaligus", "Batasi pada tiga prioritas agar diskusi mendalam."]
+    ];
+    return { sapa, before, opening, rules, strengths, discuss, order, closing, avoid };
+  }
+  var TAG_Q;
+  var init_guide = __esm({
+    "public/js/guide.js"() {
+      init_content();
+      TAG_Q = {
+        beda_tinggi: (it) => `\u201CDari sudut pandang ${it._sapa}, seperti apa hal ini berjalan selama setahun terakhir? Kalau boleh, kami ingin mendengar contohnya.\u201D Lalu persilakan pemegang saham menyampaikan pengamatan mereka dengan contoh.`,
+        kembang: (it) => `\u201CKedua pihak melihat hal ini masih bisa ditingkatkan. Menurut ${it._sapa}, dukungan apa yang paling membantu?\u201D`,
+        belum_satu_suara: () => `Pemegang saham memberi nilai yang cukup berbeda satu sama lain. Samakan pandangan dulu dalam pertemuan internal sebelum sesi, lalu tunjuk satu juru bicara.`
+      };
+    }
+  });
+
+  // public/js/pdf.js
+  var pdf_exports = {};
+  __export(pdf_exports, {
+    downloadPdf: () => downloadPdf
+  });
+  function loadScript(src) {
+    return new Promise((ok, fail) => {
+      if ([...document.scripts].some((s) => s.src === src)) return ok();
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = ok;
+      el.onerror = () => fail(new Error("Gagal memuat " + src));
+      document.head.appendChild(el);
+    });
+  }
+  async function downloadPdf(summary, { viewer }) {
+    for (const src of CDN) await loadScript(src);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+    const M = 16;
+    let y = 20;
+    const green = [31, 77, 63];
+    const ensure = (h) => {
+      if (y + h > 280) {
+        doc.addPage();
+        y = 20;
+      }
+    };
+    const heading = (txt, size = 14) => {
+      ensure(14);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(size);
+      doc.setTextColor(...green);
+      doc.text(t(txt), M, y);
+      y += size * 0.5 + 2;
+      doc.setTextColor(30, 30, 30);
+    };
+    const para = (txt, size = 10, style = "normal") => {
+      doc.setFont("helvetica", style);
+      doc.setFontSize(size);
+      const lines = doc.splitTextToSize(t(txt), W - 2 * M);
+      for (const ln of lines) {
+        ensure(6);
+        doc.text(ln, M, y);
+        y += size * 0.45;
+      }
+      y += 2;
+    };
+    const bullets = (arr, size = 10) => {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(size);
+      for (const b of arr) {
+        const lines = doc.splitTextToSize(t(b), W - 2 * M - 5);
+        lines.forEach((ln, i) => {
+          ensure(6);
+          if (i === 0) doc.text("-", M, y);
+          doc.text(ln, M + 5, y);
+          y += size * 0.45;
+        });
+        y += 1;
+      }
+      y += 1;
+    };
+    const table = (head, body, opts = {}) => {
+      doc.autoTable({
+        startY: y,
+        head: [head.map(t)],
+        body: body.map((r) => r.map(t)),
+        margin: { left: M, right: M },
+        styles: { fontSize: 8.5, cellPadding: 1.8, valign: "top" },
+        headStyles: { fillColor: green, textColor: 255 },
+        alternateRowStyles: { fillColor: [248, 245, 238] },
+        ...opts
+      });
+      y = doc.lastAutoTable.finalY + 6;
+    };
+    doc.setFillColor(...green);
+    doc.rect(0, 0, W, 38, "F");
+    doc.setTextColor(255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("Laporan Evaluasi Dewan Komisaris", M, 18);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text(t(`Dibuat ${(/* @__PURE__ */ new Date()).toLocaleString("id-ID")} oleh ${viewer}`), M, 28);
+    y = 50;
+    doc.setTextColor(30, 30, 30);
+    para("Catatan: Prototipe tugas kelas dengan data fiktif. Isi pertanyaan, aturan rekomendasi, dan panduan sesi perlu ditinjau oleh praktisi tata kelola perusahaan sebelum dipakai untuk klien nyata. Dokumen ini bersifat rahasia.", 9, "italic");
+    para('Cara membaca: "Diri" adalah nilai penilaian diri komisaris; "PS" adalah rata-rata nilai pemegang saham (skala 1-5, jawaban "Belum tahu" tidak dihitung); "Selisih" = Diri - PS. Rekomendasi disusun dari aturan sederhana: selisih 1 poin atau lebih dianggap persepsi berbeda; sebaran nilai pemegang saham 2 poin atau lebih dianggap belum satu suara.', 9);
+    for (const s of summary) {
+      doc.addPage();
+      y = 20;
+      heading(`${s.name} - ${s.roleLabel}`, 15);
+      para(`Status: penilaian diri ${s.selfDone ? "sudah" : "belum"} dikirim; ${s.psDone} dari ${s.psTotal} pemegang saham sudah mengirim. Rata-rata diri: ${s.selfAvg ?? "-"}; rata-rata pemegang saham: ${s.psAvg ?? "-"}.`);
+      heading("Perbandingan per pertanyaan", 12);
+      table(
+        ["Dimensi", "Pernyataan", "Diri", "PS", "Selisih", "Rekomendasi"],
+        s.items.map((i) => [i.dim, i.text, i.self ?? "-", i.avg ?? "-", i.gap ?? "-", i.tags.map((k) => TAGS[k].label).join("; ") || "Data belum lengkap"]),
+        { columnStyles: { 0: { cellWidth: 28 }, 1: { cellWidth: 70 }, 2: { cellWidth: 11, halign: "center" }, 3: { cellWidth: 11, halign: "center" }, 4: { cellWidth: 14, halign: "center" } } }
+      );
+      heading("Kekuatan yang perlu diapresiasi", 12);
+      bullets(s.strengths.length ? s.strengths.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg})`) : ["Belum ada butir yang menonjol."]);
+      heading("Prioritas pembahasan", 12);
+      bullets(s.priorities.length ? s.priorities.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg}). ${i.tags.map((k) => TAGS[k].advice).join(" ")}`) : ["Pandangan kedua sisi cukup selaras."]);
+      heading("Jawaban terbuka", 12);
+      for (const o of s.open) {
+        para(o.question, 10, "bold");
+        bullets([`Penilaian diri: ${o.self || "-"}`, ...o.ps.map((x) => `${x.who}: ${x.note || "-"}`)], 9);
+      }
+      heading("Catatan penjelasan per pertanyaan", 12);
+      table(
+        ["Pernyataan", "Penjelasan komisaris", "Penjelasan pemegang saham"],
+        s.items.map((i) => [i.text, i.selfNote || "-", i.psNotes.map((x) => `${x.who} (${x.score || "belum tahu"}): ${x.note}`).join("\n") || "-"]),
+        { columnStyles: { 0: { cellWidth: 45 } } }
+      );
+      if (viewer.includes("Konsultan")) {
+        const g = buildGuide(s);
+        doc.addPage();
+        y = 20;
+        heading(`Panduan sesi tatap muka - ${s.short}`, 14);
+        heading("Persiapan", 11);
+        bullets(g.before, 9.5);
+        heading("Skrip pembukaan", 11);
+        para(g.opening, 9.5, "italic");
+        heading("Aturan diskusi", 11);
+        bullets(g.rules, 9.5);
+        heading("Urutan diskusi", 11);
+        table(["Waktu", "Tahap", "Keterangan"], g.order.map((o) => [o.dur, o.title, o.body]), { columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 42 } } });
+        if (g.discuss.length) {
+          heading("Pertanyaan pemandu untuk butir prioritas", 11);
+          for (const d2 of g.discuss) {
+            para(d2.text, 9.5, "bold");
+            bullets(d2.prompts, 9);
+          }
+        }
+        heading("Skrip penutup", 11);
+        para(g.closing, 9.5, "italic");
+      }
+    }
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(120);
+      doc.text(`Rahasia - Ruang Evaluasi Komisaris - halaman ${i} dari ${pages}`, M, 290);
+    }
+    const d = /* @__PURE__ */ new Date();
+    const filename = `laporan-evaluasi-komisaris-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.pdf`;
+    if (window.EVALKOM_SAVE) return window.EVALKOM_SAVE(filename, doc.output("blob"));
+    doc.save(filename);
+    return "saved";
+  }
+  var CDN, t;
+  var init_pdf = __esm({
+    "public/js/pdf.js"() {
+      init_guide();
+      init_tags();
+      CDN = [
+        "https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js",
+        "https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"
+      ];
+      t = (s) => String(s ?? "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...");
+    }
+  });
+
+  // public/js/app.js
+  var app_exports = {};
+  async function api(action, { method = "GET", body, query = "" } = {}) {
+    if (window.EVALKOM_LOCAL) {
+      const r2 = await window.EVALKOM_LOCAL(action, { method, body, query });
+      if (r2.status === 401 && action !== "login" && action !== "me") {
+        ME = null;
+        go("#masuk");
+      }
+      if (r2.status >= 400) {
+        const e = new Error(r2.data.error || "Terjadi kendala.");
+        e.data = r2.data;
+        e.status = r2.status;
+        throw e;
+      }
+      return r2.data;
+    }
+    const r = await fetch(`/api/main?a=${action}${query}`, {
+      method,
+      credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : void 0
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401 && action !== "login" && action !== "me") {
+      ME = null;
+      go("#masuk");
+    }
+    if (!r.ok) {
+      const e = new Error(data.error || "Terjadi kendala.");
+      e.data = data;
+      e.status = r.status;
+      throw e;
+    }
+    return data;
+  }
+  function modal(html) {
+    const m = document.getElementById("modal");
+    m.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`;
+    m.hidden = false;
+    return new Promise((resolve) => {
+      m.onclick = (e) => {
+        const b = e.target.closest("[data-answer]");
+        if (b) {
+          m.hidden = true;
+          resolve(b.dataset.answer === "yes");
+        } else if (e.target === m) {
+          m.hidden = true;
+          resolve(false);
+        }
+      };
+    });
+  }
+  function renderUserbox() {
+    if (!ME) {
+      userbox.innerHTML = "";
+      return;
+    }
+    userbox.innerHTML = `<div class="who">${esc(ME.user.name)}<small>${esc(ME.user.roleLabel)}</small></div>
+    <button class="btn ghost" id="logout">Keluar</button>`;
+    document.getElementById("logout").onclick = async () => {
+      await api("logout");
+      ME = null;
+      go("#masuk");
+    };
+  }
+  async function loadMe() {
+    try {
+      ME = await api("me");
+    } catch {
+      ME = null;
+    }
+    renderUserbox();
+    return ME;
+  }
+  function viewLogin() {
+    app.innerHTML = `
+  <div class="login">
+    <h1>Selamat datang</h1>
+    <p class="muted">Ruang bersama bagi pemegang saham dan dewan komisaris untuk melakukan evaluasi tahunan secara tertib dan saling menghormati.</p>
+    <form class="card" id="f">
+      <label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" required></label>
+      <label class="field">Kata sandi<input type="password" name="password" autocomplete="current-password" required></label>
+      <div id="err"></div>
+      <button class="btn" style="width:100%">Masuk</button>
+    </form>
+    <div class="card soft small">
+      <b>Akun demo untuk tugas kelas</b> (kata sandi semua akun: <code>Komisaris2026</code>)
+      <ul class="demo-list">${DEMO.map(([u, l]) => `<li><span><code>${u}</code> \xB7 ${esc(l)}</span><button type="button" data-u="${u}">Pakai</button></li>`).join("")}</ul>
+    </div>
+  </div>`;
+    const f = document.getElementById("f");
+    app.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => {
+      f.username.value = b.dataset.u;
+      f.password.value = "Komisaris2026";
+      f.password.focus();
+    });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api("login", { method: "POST", body: { username: f.username.value, password: f.password.value } });
+        await loadMe();
+        go("#beranda");
+      } catch (err) {
+        document.getElementById("err").innerHTML = `<div class="error">${esc(err.message)}</div>`;
+      }
+    };
+  }
+  function statusOf(subject) {
+    return ME.progress.find((p) => p.subject === subject);
+  }
+  function viewHome() {
+    const u = ME.user;
+    if (u.role === "konsultan") return viewHomeKonsultan();
+    if (u.role === "komisaris") return viewHomeKomisaris();
+    return viewHomePS();
+  }
+  function viewHomeKomisaris() {
+    const u = ME.user;
+    const st = statusOf(u.id);
+    const sapa = u.type === "keluarga" ? "Ibu" : "Bapak";
+    app.innerHTML = `
+    <h1>Selamat datang, ${esc(u.name)}</h1>
+    <div class="card">
+      <p class="lead">${sapa} yang kami hormati, terima kasih telah bersedia mengikuti evaluasi tahunan dewan komisaris.</p>
+      <p>Evaluasi ini bertujuan agar keluarga pemegang saham dan dewan komisaris saling memahami harapan dan menyepakati langkah bersama. Prosesnya dua arah:</p>
+      <ol>
+        <li><b>${sapa} mengisi penilaian diri lebih dulu.</b></li>
+        <li>Setelah itu, para pemegang saham menjawab pertanyaan yang sama.</li>
+        <li>Konsultan menyusun ringkasan perbandingan dan memandu sesi tatap muka.</li>
+      </ol>
+      <p class="muted small">Jawaban ${sapa} hanya dapat dilihat oleh konsultan sampai ringkasan dibagikan. Nama pemegang saham tidak ditampilkan dalam ringkasan untuk komisaris.</p>
+    </div>
+    <ul class="steps card">
+      <li class="step ${st.self === "terkirim" ? "done" : ""}"><div class="num">1</div><div class="body">
+        <h3>Penilaian diri ${pill(st.self, STATUS[st.self])}</h3>
+        <p class="muted">${questionsFor(u.id).length} pernyataan dan 2 pertanyaan terbuka. Perkiraan waktu 20 sampai 30 menit. ${sapa} dapat menyimpan draf dan melanjutkan nanti.</p>
+        <a class="btn" href="#${evalRoute(u.id)}">${st.self === "terkirim" ? "Lihat jawaban" : st.self === "draf" ? "Lanjutkan mengisi" : "Mulai penilaian diri"}</a>
+      </div></li>
+      <li class="step"><div class="num">2</div><div class="body">
+        <h3>Pandangan pemegang saham</h3>
+        <p class="muted">${st.shareholders.filter((s) => s.status === "terkirim").length} dari ${st.shareholders.length} pemegang saham sudah mengirim.</p>
+      </div></li>
+      <li class="step ${ME.shared ? "done" : ""}"><div class="num">3</div><div class="body">
+        <h3>Ringkasan perbandingan</h3>
+        ${ME.shared ? `<a class="btn secondary" href="#ringkasan">Lihat ringkasan</a>` : `<p class="muted">Akan tersedia setelah konsultan membagikannya, biasanya menjelang sesi tatap muka.</p>`}
+      </div></li>
+    </ul>`;
+  }
+  function viewHomePS() {
+    const u = ME.user;
+    const stepEval = (c, n) => {
+      const st = statusOf(c.id);
+      const mine = st.shareholders.find((s) => s.id === u.id).status;
+      const open = ME.prepDone && st.self === "terkirim";
+      const why = !ME.prepDone ? "Selesaikan modul persiapan terlebih dahulu." : st.self !== "terkirim" ? `Menunggu ${c.short} mengirim penilaian diri terlebih dahulu.` : "";
+      return `<li class="step ${mine === "terkirim" ? "done" : ""}"><div class="num">${n}</div><div class="body">
+      <h3>Evaluasi ${esc(c.name)} ${pill(mine, STATUS[mine])}</h3>
+      <p class="muted">${esc(c.roleLabel)}. ${why}</p>
+      ${open ? `<a class="btn" href="#${evalRoute(c.id)}">${mine === "terkirim" ? "Lihat jawaban" : mine === "draf" ? "Lanjutkan mengisi" : "Mulai evaluasi"}</a>` : `<button class="btn" disabled>Belum dibuka</button>`}
+    </div></li>`;
+    };
+    app.innerHTML = `
+    <h1>Halo, ${esc(u.short)}</h1>
+    <p class="lead">Ini pertama kalinya keluarga melakukan evaluasi dewan komisaris. Ikuti langkah di bawah secara berurutan. Konsultan akan mendampingi di setiap tahap.</p>
+    <ul class="steps card">
+      <li class="step ${ME.prepDone ? "done" : ""}"><div class="num">1</div><div class="body">
+        <h3>Modul persiapan ${ME.prepDone ? pill("terkirim", "Selesai") : pill("belum", "Belum")}</h3>
+        <p class="muted">Peran komisaris, hal yang pantas dan tidak pantas dinilai, serta contoh kalimat sopan. Sekitar 15 menit.</p>
+        <a class="btn ${ME.prepDone ? "secondary" : ""}" href="#persiapan">${ME.prepDone ? "Baca ulang" : "Mulai belajar"}</a>
+      </div></li>
+      ${COMMISSIONERS.map((c, i) => stepEval(c, i + 2)).join("")}
+      <li class="step ${ME.shared ? "done" : ""}"><div class="num">${COMMISSIONERS.length + 2}</div><div class="body">
+        <h3>Ringkasan dan sesi tatap muka</h3>
+        ${ME.shared ? `<a class="btn secondary" href="#ringkasan">Lihat ringkasan</a>` : `<p class="muted">Konsultan akan membagikan ringkasan perbandingan sebelum sesi tatap muka dengan komisaris.</p>`}
+      </div></li>
+    </ul>
+    <p class="small muted">Penilaian Anda bersifat pribadi. Komisaris melihat ringkasan tanpa nama pemegang saham.</p>`;
+  }
+  function viewHomeKonsultan() {
+    const rows = ME.progress.map((p) => {
+      const c = person(p.subject);
+      return `<tr><td><b>${esc(c.name)}</b><br><span class="small muted">${esc(c.roleLabel)}</span></td>
+      <td>${pill(p.self, STATUS[p.self])}</td>
+      ${p.shareholders.map((s) => `<td>${pill(s.status, STATUS[s.status])}</td>`).join("")}</tr>`;
+    }).join("");
+    const prepRow = SHAREHOLDERS.map((s) => {
+      const done = ME.progress[0].shareholders.find((x) => x.id === s.id).prep;
+      return `<td>${done ? pill("terkirim", "Selesai") : pill("belum", "Belum")}</td>`;
+    }).join("");
+    app.innerHTML = `
+    <h1>Dasbor konsultan</h1>
+    <p class="lead">Pantau kemajuan, bagikan ringkasan, dan siapkan sesi tatap muka.</p>
+    <div class="card">
+      <h2 style="margin-top:0">Kemajuan pengisian</h2>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Komisaris</th><th>Penilaian diri</th>${SHAREHOLDERS.map((s) => `<th>${esc(s.short)}</th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><td class="muted">Modul persiapan</td><td></td>${prepRow}</tr>
+          ${rows}
+        </tbody>
+      </table></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0">Ringkasan perbandingan</h3>
+        <p class="muted small">Perbandingan penilaian diri dan pandangan pemegang saham, dengan rekomendasi untuk tiap butir.</p>
+        <div class="actions"><a class="btn" href="#ringkasan">Buka ringkasan</a></div>
+        <p class="small" style="margin-top:1rem">Status: ${ME.shared ? pill("terkirim", "Sudah dibagikan ke peserta") : pill("belum", "Hanya terlihat oleh konsultan")}</p>
+        <button class="btn secondary" id="share">${ME.shared ? "Tarik kembali ringkasan" : "Bagikan ringkasan ke peserta"}</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Panduan sesi tatap muka</h3>
+        <p class="muted small">Skrip pembukaan, urutan diskusi, dan pertanyaan pemandu yang disusun dari hasil evaluasi.</p>
+        <div class="actions"><a class="btn" href="#panduan">Buka panduan</a><a class="btn secondary" href="#persiapan">Lihat modul persiapan</a></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Data demo</h3>
+        <p class="muted small">Untuk presentasi kelas: isi semua jawaban dengan data contoh fiktif, atau kosongkan untuk mencoba alur dari awal.</p>
+        <div class="actions"><button class="btn secondary" id="seed">Isi data contoh</button><button class="btn danger" id="reset">Kosongkan data</button></div>
+        <p class="small muted" style="margin-top:.8rem">Penyimpanan: ${esc(ME.storage)}. <a href="#penyimpanan">Detail</a></p>
+      </div>
+    </div>`;
+    document.getElementById("share").onclick = async () => {
+      const next = !ME.shared;
+      if (next && !await confirmBox("Bagikan ringkasan?", "Pemegang saham akan melihat ringkasan kedua komisaris tanpa nama penilai. Setiap komisaris hanya melihat ringkasan dirinya.", "Bagikan")) return;
+      await api("share", { method: "POST", body: { shared: next } });
+      await loadMe();
+      route();
+    };
+    document.getElementById("seed").onclick = async () => {
+      if (!await confirmBox("Isi data contoh?", "Semua jawaban akan diganti dengan data contoh fiktif yang sudah dikirim.", "Isi data contoh")) return;
+      await api("seed", { method: "POST" });
+      await loadMe();
+      route();
+    };
+    document.getElementById("reset").onclick = async () => {
+      if (!await confirmBox("Kosongkan semua data?", "Semua jawaban, status modul persiapan, dan status berbagi akan dihapus. Tindakan ini tidak dapat dibatalkan.", "Kosongkan")) return;
+      await api("reset", { method: "POST" });
+      await loadMe();
+      route();
+    };
+  }
+  function viewPrep() {
+    const isPS = ME.user.role === "pemegang_saham";
+    app.innerHTML = `
+    <p><a href="#beranda">\u2190 Kembali ke beranda</a></p>
+    <h1>Modul persiapan pemegang saham</h1>
+    <p class="lead">Bacalah modul ini sebelum memberi penilaian. Tujuannya agar penilaian adil, tepat sasaran, dan disampaikan dengan hormat kepada komisaris.</p>
+    ${PREP_HTML}
+    <div class="card soft" id="finish">
+      ${isPS ? ME.prepDone ? `<p class="ok">Anda sudah menyelesaikan modul ini. Silakan lanjut ke evaluasi.</p><a class="btn" href="#beranda">Ke beranda</a>` : `<label style="display:flex;gap:.6rem;align-items:flex-start"><input type="checkbox" id="ack" style="margin-top:.4rem">
+             <span>Saya sudah membaca modul ini dan memahami bahwa evaluasi bertujuan untuk perbaikan bersama, dengan menilai perilaku terkait peran secara sopan.</span></label>
+           <div class="actions"><button class="btn" id="done" disabled>Tandai selesai dan lanjut ke evaluasi</button></div>` : `<p class="muted">Halaman ini dibaca oleh pemegang saham sebelum mengisi evaluasi.</p>`}
+    </div>`;
+    const quiz = document.getElementById("quiz");
+    quiz.innerHTML = QUIZ.map((q, i) => `
+    <div class="q"><div class="stmt">${i + 1}. ${esc(q.q)}</div>
+      ${q.opts.map((o, j) => `<label class="opt"><input type="radio" name="qz${i}" value="${j}"> ${esc(o)}</label>`).join("")}
+      <div class="fb" id="fb${i}"></div></div>`).join("");
+    quiz.onchange = (e) => {
+      const m = e.target.name?.match(/^qz(\d+)$/);
+      if (!m) return;
+      const i = +m[1], j = +e.target.value, q = QUIZ[i];
+      document.getElementById("fb" + i).innerHTML = `<div class="${j === q.correct ? "ok" : "error"}">${esc(q.fb[j])}</div>`;
+    };
+    const ack = document.getElementById("ack");
+    if (ack) {
+      const done = document.getElementById("done");
+      ack.onchange = () => {
+        done.disabled = !ack.checked;
+      };
+      done.onclick = async () => {
+        await api("prep", { method: "POST" });
+        await loadMe();
+        go("#beranda");
+      };
+    }
+  }
+  async function viewEval(subject) {
+    const u = ME.user;
+    const subj = person(subject);
+    if (!subj) return viewNotFound();
+    app.innerHTML = `<p class="loading">Memuat formulir\u2026</p>`;
+    let evaluation;
+    try {
+      ({ evaluation } = await api("eval", { query: `&subject=${encodeURIComponent(subject)}` }));
+    } catch (e) {
+      app.innerHTML = `<p><a href="#beranda">\u2190 Kembali</a></p><div class="error">${esc(e.message)}</div>`;
+      return;
+    }
+    const isSelf = u.id === subject;
+    const ans = evaluation?.answers || {};
+    const locked = !!evaluation?.submitted;
+    const qs = questionsFor(subject);
+    const scale = isSelf ? SCALE : [...SCALE, { v: 0, label: "Belum tahu", unknown: true }];
+    const sapa = subj.type === "keluarga" ? "Ibu" : "Bapak";
+    const qCard = (q, idx) => {
+      const a = ans[q.id] || {};
+      const stmt = isSelf ? q.self : fillName(q.other, subject);
+      return `<div class="q" data-q="${q.id}">
+      <div class="dim">${idx + 1}. ${esc(q.dim)}</div>
+      <div class="stmt">${esc(stmt)}</div>
+      <div class="scale" role="radiogroup" aria-label="Nilai">
+        ${scale.map((s) => `<label class="${s.unknown ? "unknown" : ""}"><input type="radio" name="${q.id}" value="${s.v}" ${a.score === s.v ? "checked" : ""} ${locked ? "disabled" : ""}>
+          <span>${s.unknown ? "" : `<b>${s.v}</b>`}${esc(s.label)}</span></label>`).join("")}
+      </div>
+      <label class="note-label" for="n_${q.id}">${isSelf ? "Contoh atau penjelasan singkat" : "Contoh yang Anda lihat langsung, atau harapan Anda"}</label>
+      <textarea id="n_${q.id}" name="n_${q.id}" ${locked ? "readonly" : ""} placeholder="${isSelf ? "Misalnya: situasi atau keputusan yang menggambarkan hal ini" : "Misalnya: Dalam rapat bulan Maret, kami melihat\u2026"}">${esc(a.note || "")}</textarea>
+    </div>`;
+    };
+    const openCard = (o) => `<div class="q" data-q="${o.id}">
+      <div class="dim">Pertanyaan terbuka</div>
+      <div class="stmt">${esc(isSelf ? o.self : fillName(o.other, subject))}</div>
+      <textarea name="n_${o.id}" ${locked ? "readonly" : ""}>${esc(ans[o.id]?.note || "")}</textarea>
+    </div>`;
+    app.innerHTML = `
+    <p><a href="#beranda">\u2190 Kembali ke beranda</a></p>
+    <h1>${isSelf ? "Penilaian diri" : `Evaluasi ${esc(subj.name)}`}</h1>
+    ${isSelf ? `<div class="card soft"><p>${sapa} yang kami hormati, mohon menilai diri berdasarkan pengalaman selama setahun terakhir. Tidak ada jawaban benar atau salah. Kejujuran ${sapa} akan sangat membantu diskusi bersama keluarga.</p>
+         <p class="small muted" style="margin:0">Pemegang saham akan menjawab pertanyaan yang sama setelah ${sapa} mengirim penilaian ini. Jawaban hanya dilihat konsultan sampai ringkasan dibagikan.</p></div>` : `<div class="card gold"><p><b>Pengingat sebelum menilai</b></p>
+         <ul style="margin:.2rem 0"><li>Nilai perilaku terkait peran yang Anda lihat langsung, bukan pribadi beliau.</li>
+         <li>Tulis contoh konkret dan sampaikan sebagai harapan, dengan bahasa yang sopan.</li>
+         <li>Bila belum punya cukup informasi, pilih \u201CBelum tahu\u201D dan jelaskan singkat.</li></ul>
+         <p class="small" style="margin:0"><a href="#persiapan">Buka lagi contoh kalimat sopan</a></p></div>`}
+    ${locked ? `<div class="ok">Penilaian ini sudah dikirim pada ${new Date(evaluation.submittedAt).toLocaleString("id-ID")}. Terima kasih.</div>` : ""}
+    <form id="ef">
+      <p class="muted small">Skala: 1 Belum terlihat \xB7 2 Kadang-kadang \xB7 3 Cukup \xB7 4 Baik \xB7 5 Sangat baik</p>
+      ${qs.map(qCard).join("")}
+      ${OPEN.map(openCard).join("")}
+      ${locked ? "" : `<div class="sticky-bar"><span class="grow" id="msg">Semua pertanyaan wajib diisi nilai dan penjelasan singkat sebelum dikirim.</span>
+        <button type="button" class="btn secondary" id="save">Simpan draf</button>
+        <button type="submit" class="btn">Kirim penilaian</button></div>`}
+    </form>`;
+    if (locked) return;
+    const form = document.getElementById("ef");
+    const msg = document.getElementById("msg");
+    const collect = () => {
+      const out = {};
+      for (const q of qs) {
+        const r = form.querySelector(`input[name="${q.id}"]:checked`);
+        out[q.id] = { score: r ? Number(r.value) : null, note: form[`n_${q.id}`].value };
+      }
+      for (const o of OPEN) out[o.id] = { note: form[`n_${o.id}`].value };
+      return out;
+    };
+    const save = async (submit) => {
+      form.querySelectorAll(".q.missing").forEach((el) => el.classList.remove("missing"));
+      try {
+        await api("eval", { method: "POST", body: { subject, answers: collect(), submit } });
+        if (submit) {
+          await loadMe();
+          go("#terkirim");
+        } else msg.innerHTML = `<span style="color:var(--green)">Draf tersimpan pukul ${(/* @__PURE__ */ new Date()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}.</span>`;
+      } catch (e) {
+        msg.innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`;
+        (e.data?.missing || []).forEach((id) => form.querySelector(`[data-q="${id}"]`)?.classList.add("missing"));
+        form.querySelector(".q.missing")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+    document.getElementById("save").onclick = () => save(false);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (await confirmBox("Kirim penilaian?", "Setelah dikirim, jawaban tidak dapat diubah lagi.", "Kirim")) save(true);
+    };
+  }
+  function viewSent() {
+    app.innerHTML = `<div class="card soft" style="margin-top:2rem"><h1>Terima kasih</h1>
+    <p class="lead">Penilaian sudah terkirim dan tersimpan dengan aman.</p>
+    <a class="btn" href="#beranda">Kembali ke beranda</a></div>`;
+  }
+  async function viewSummary() {
+    app.innerHTML = `<p class="loading">Menyusun ringkasan\u2026</p>`;
+    let data;
+    try {
+      data = await api("summary");
+    } catch (e) {
+      app.innerHTML = `<p><a href="#beranda">\u2190 Kembali</a></p><div class="error">${esc(e.message)}</div>`;
+      return;
+    }
+    const list = data.summary;
+    if (SUMMARY_TAB >= list.length) SUMMARY_TAB = 0;
+    const s = list[SUMMARY_TAB];
+    const isKons = ME.user.role === "konsultan";
+    const pos = (v) => `${(v - 1) / 4 * 100}%`;
+    const row = (i) => `<div class="compare">
+      <div><div class="small" style="color:var(--gold);font-weight:700">${esc(i.dim)}</div>
+        <div>${esc(i.text)}</div>
+        <div style="margin-top:.3rem">${i.tags.map((t2) => pill(t2, TAGS[t2].label)).join(" ") || pill("belum", "Data belum lengkap")}</div>
+        ${i.tags.length ? `<div class="small muted" style="margin-top:.3rem">${esc(i.tags.map((t2) => TAGS[t2].advice).join(" "))}</div>` : ""}
+        <details><summary>Lihat penjelasan</summary>
+          ${i.selfNote ? `<div class="quote"><b>Penilaian diri (${i.self})</b>${esc(i.selfNote)}</div>` : ""}
+          ${i.psNotes.map((n) => `<div class="quote"><b>${esc(n.who)} (${n.score || "belum tahu"})</b>${esc(n.note)}</div>`).join("")}
+        </details>
+      </div>
+      <div>
+        <div class="bar" aria-label="Diri ${i.self ?? "-"}, pemegang saham ${i.avg ?? "-"}">
+          ${[1, 2, 3, 4, 5].map((v) => `<span class="tick" style="left:${pos(v)}"></span>`).join("")}
+          ${i.avg ? `<span class="mk ps" style="left:${pos(i.avg)}" title="Rata-rata pemegang saham">${i.avg}</span>` : ""}
+          ${i.self ? `<span class="mk self" style="left:${pos(i.self)}" title="Penilaian diri">${i.self}</span>` : ""}
+        </div>
+        <div class="small muted" style="display:flex;justify-content:space-between"><span>1</span><span>3</span><span>5</span></div>
+      </div>
+    </div>`;
+    app.innerHTML = `
+    <p><a href="#beranda">\u2190 Kembali ke beranda</a></p>
+    <h1>Ringkasan perbandingan</h1>
+    <p class="muted">Membandingkan penilaian diri komisaris dengan rata-rata pandangan pemegang saham. ${isKons ? "" : "Nama pemegang saham disamarkan."}</p>
+    ${list.length > 1 ? `<div class="tabs">${list.map((x, k) => `<button data-tab="${k}" class="${k === SUMMARY_TAB ? "on" : ""}">${esc(x.name)}</button>`).join("")}</div>` : ""}
+    <div class="card">
+      <h2 style="margin-top:0">${esc(s.name)} <span class="small muted">\xB7 ${esc(s.roleLabel)}</span></h2>
+      <div class="stats">
+        <div class="stat"><div class="v">${s.selfAvg ?? "-"}</div><div class="l">Rata-rata penilaian diri</div></div>
+        <div class="stat"><div class="v">${s.psAvg ?? "-"}</div><div class="l">Rata-rata pemegang saham</div></div>
+        <div class="stat"><div class="v">${s.psDone}/${s.psTotal}</div><div class="l">Pemegang saham mengirim</div></div>
+      </div>
+      ${!s.selfDone || !s.psDone ? `<p class="error small" style="margin-top:1rem">Data belum lengkap: ${!s.selfDone ? "penilaian diri belum dikirim. " : ""}${!s.psDone ? "belum ada pemegang saham yang mengirim." : ""}</p>` : ""}
+    </div>
+    <div class="grid">
+      <div class="card soft"><h3 style="margin-top:0">Kekuatan untuk diapresiasi</h3>
+        ${s.strengths.length ? `<ul>${s.strengths.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : '<p class="muted">Belum ada butir yang menonjol.</p>'}</div>
+      <div class="card gold"><h3 style="margin-top:0">Prioritas pembahasan</h3>
+        ${s.priorities.length ? `<ul>${s.priorities.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : '<p class="muted">Pandangan kedua sisi cukup selaras.</p>'}</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem">
+        <h2 style="margin:0">Per pertanyaan</h2>
+        <div class="legend"><span><i class="self"></i>Penilaian diri</span><span><i class="ps"></i>Rata-rata pemegang saham</span></div>
+      </div>
+      ${s.items.map(row).join("")}
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Jawaban terbuka</h2>
+      ${s.open.map((o) => `<h3>${esc(o.question)}</h3>
+        <div class="quote"><b>Penilaian diri</b>${esc(o.self || "-")}</div>
+        ${o.ps.map((x) => `<div class="quote"><b>${esc(x.who)}</b>${esc(x.note || "-")}</div>`).join("")}`).join("")}
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Cara rekomendasi disusun</h3>
+      <p class="small">Selisih = nilai diri dikurangi rata-rata pemegang saham. Selisih 1 poin atau lebih: <b>persepsi berbeda</b>. Selisih \u22121 atau kurang: <b>kontribusi belum disadari</b>. Selisih kecil dan keduanya 4 ke atas: <b>kekuatan</b>. Selisih kecil dan keduanya di bawah 3,5: <b>area pengembangan bersama</b>. Sebaran nilai antar pemegang saham 2 poin atau lebih: <b>belum satu suara</b>. Jawaban \u201CBelum tahu\u201D tidak dihitung. Aturan ini sederhana dan perlu dikalibrasi oleh praktisi.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="pdf">Unduh laporan PDF</button>
+      ${isKons ? `<a class="btn secondary" href="#panduan">Buka panduan sesi</a>` : ""}
+    </div>
+    <p class="small muted" id="pdfmsg"></p>`;
+    app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+      SUMMARY_TAB = +b.dataset.tab;
+      viewSummary();
+    });
+    document.getElementById("pdf").onclick = () => makePdf(list);
+  }
+  async function makePdf(list) {
+    const m = document.getElementById("pdfmsg");
+    if (m) m.textContent = "Menyiapkan PDF\u2026";
+    try {
+      const { downloadPdf: downloadPdf2 } = await Promise.resolve().then(() => (init_pdf(), pdf_exports));
+      const res = await downloadPdf2(list, { viewer: `${ME.user.name} (${ME.user.roleLabel})` });
+      if (m) m.textContent = res === "declined" ? "Unduhan dibatalkan." : "PDF sudah diunduh.";
+    } catch (e) {
+      console.error(e);
+      if (m) m.textContent = e.userMessage || "PDF gagal dibuat (pustaka PDF tidak dapat dimuat). Coba lagi beberapa saat lagi.";
+    }
+  }
+  async function viewGuide() {
+    if (ME.user.role !== "konsultan") return viewNotFound();
+    app.innerHTML = `<p class="loading">Menyusun panduan\u2026</p>`;
+    const { summary } = await api("summary");
+    const s = summary[GUIDE_TAB] || summary[0];
+    const g = buildGuide(s);
+    app.innerHTML = `
+    <p><a href="#beranda">\u2190 Kembali ke beranda</a></p>
+    <h1>Panduan sesi tatap muka</h1>
+    <p class="lead">Disusun otomatis dari hasil evaluasi. Sesuaikan dengan situasi keluarga dan karakter komisaris.</p>
+    <div class="tabs">${summary.map((x, k) => `<button data-tab="${k}" class="${k === GUIDE_TAB ? "on" : ""}">Sesi dengan ${esc(x.short)}</button>`).join("")}</div>
+    ${!s.selfDone || !s.psDone ? `<div class="error">Data evaluasi untuk ${esc(s.short)} belum lengkap, sehingga panduan masih umum.</div>` : ""}
+    <div class="card"><h2 style="margin-top:0">1. Persiapan sebelum sesi</h2><ul>${g.before.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>
+    <div class="card"><h2 style="margin-top:0">2. Skrip pembukaan</h2><div class="script">${esc(g.opening)}</div>
+      <h3>Aturan diskusi yang disepakati di awal</h3><ul>${g.rules.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>
+    <div class="card"><h2 style="margin-top:0">3. Urutan diskusi (\xB170 menit)</h2>
+      <ol class="timeline">${g.order.map((o) => `<li><div class="dur">${esc(o.dur)}</div><b>${esc(o.title)}</b><p class="muted" style="margin:.2rem 0">${esc(o.body)}</p></li>`).join("")}</ol></div>
+    <div class="grid">
+      <div class="card soft"><h3 style="margin-top:0">Kalimat apresiasi</h3>
+        ${g.strengths.length ? g.strengths.map((x) => `<p class="script" style="font-size:.95rem">${esc(x.line)}</p>`).join("") : '<p class="muted">Belum ada butir kekuatan yang menonjol.</p>'}</div>
+      <div class="card gold"><h3 style="margin-top:0">Butir prioritas dan pertanyaan pemandu</h3>
+        ${g.discuss.length ? g.discuss.map((d) => `<p><b>${esc(d.text)}</b> <span class="small muted">(diri ${d.self}, PS ${d.avg})</span></p><ul>${d.prompts.map((p) => `<li class="small">${esc(p)}</li>`).join("")}</ul>`).join("") : '<p class="muted">Tidak ada perbedaan besar.</p>'}</div>
+    </div>
+    <div class="card"><h2 style="margin-top:0">4. Skrip penutup</h2><div class="script">${esc(g.closing)}</div></div>
+    <div class="card"><h2 style="margin-top:0">5. Yang sebaiknya dihindari</h2>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Hindari</th><th>Sebagai gantinya</th></tr></thead>
+      <tbody>${g.avoid.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2 style="margin-top:0">6. Lembar kesepakatan pengembangan</h2>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Langkah konkret</th><th>Dukungan yang dibutuhkan</th><th>Penanggung jawab</th><th>Waktu tinjau</th></tr></thead>
+      <tbody>${[1, 2, 3].map(() => '<tr><td style="height:2.4rem"></td><td></td><td></td><td></td></tr>').join("")}</tbody></table></div>
+      <p class="small muted">Isi bersama di akhir sesi. Rekaman audio dan rujukan family constitution direncanakan pada tahap 2.</p></div>
+    <div class="actions"><button class="btn" id="pdf">Unduh laporan PDF (termasuk panduan)</button>${window.EVALKOM_LOCAL ? "" : '<button class="btn secondary" onclick="window.print()">Cetak halaman ini</button>'}</div>
+    <p class="small muted" id="pdfmsg"></p>`;
+    app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+      GUIDE_TAB = +b.dataset.tab;
+      viewGuide();
+    });
+    document.getElementById("pdf").onclick = () => makePdf(summary);
+  }
+  function viewStorage() {
+    app.innerHTML = `
+    <p><a href="#beranda">\u2190 Kembali ke beranda</a></p>
+    <h1>Tentang penyimpanan dan keamanan data</h1>
+    <div class="card">
+      <h3 style="margin-top:0">Di mana data disimpan</h3>
+      <p>Jawaban evaluasi disimpan di <b>${esc(ME.storage)}</b>.</p>
+      <p>${esc(ME.storageNote || "Penyimpanan ini milik Vercel, tempat aplikasi berjalan, dan diatur privat: berkas tidak bisa dibuka lewat tautan publik dan hanya dapat dibaca oleh server aplikasi ini.")}</p>
+      <h3>Siapa melihat apa</h3>
+      <ul>
+        <li><b>Konsultan</b>: semua jawaban lengkap dengan nama penilai.</li>
+        <li><b>Pemegang saham</b>: hanya jawaban sendiri, lalu ringkasan kedua komisaris tanpa nama penilai setelah dibagikan konsultan.</li>
+        <li><b>Komisaris</b>: hanya penilaian diri sendiri, lalu ringkasan tentang dirinya tanpa nama penilai setelah dibagikan.</li>
+      </ul>
+      <h3>Pengamanan lain</h3>
+      <ul>
+        ${(ME.securityNotes || ["Koneksi selalu melalui HTTPS. Sesi masuk memakai cookie bertanda tangan (HttpOnly) yang berlaku 8 jam.", "Kata sandi tidak disimpan sebagai teks asli (disimpan dalam bentuk hash)."]).map((t2) => `<li>${esc(t2)}</li>`).join("")}
+        <li>Laporan PDF dibuat langsung di peramban Anda, tidak dikirim ke layanan lain.</li>
+        <li>Tidak ada jawaban yang dikirim ke layanan AI.</li>
+      </ul>
+      <h3>Batasan prototipe</h3>
+      <p class="muted">Ini prototipe tugas kelas dengan akun demo bersama dan data fiktif. Sebelum dipakai klien nyata diperlukan akun pribadi per orang, kata sandi yang kuat, persetujuan penggunaan data, kebijakan retensi, dan peninjauan keamanan.</p>
+    </div>`;
+  }
+  function viewNotFound() {
+    app.innerHTML = `<div class="card"><h1>Halaman tidak ditemukan</h1><a class="btn" href="#beranda">Ke beranda</a></div>`;
+  }
+  async function route() {
+    const h = location.hash.slice(1) || "beranda";
+    if (/^m\d$/.test(h)) return;
+    if (!ME) await loadMe();
+    if (!ME) {
+      renderUserbox();
+      return viewLogin();
+    }
+    if (h === "masuk") {
+      go("#beranda");
+      return;
+    }
+    window.scrollTo(0, 0);
+    const m = h.match(/^evaluasi-(independen|keluarga)$/);
+    if (m) return viewEval("kom_" + m[1]);
+    switch (h) {
+      case "beranda":
+        return viewHome();
+      case "persiapan":
+        return viewPrep();
+      case "ringkasan":
+        return viewSummary();
+      case "panduan":
+        return viewGuide();
+      case "penyimpanan":
+        return viewStorage();
+      case "terkirim":
+        return viewSent();
+      default:
+        return viewNotFound();
+    }
+  }
+  var app, userbox, ME, esc, STATUS, go, evalRoute, pill, confirmBox, DEMO, SUMMARY_TAB, GUIDE_TAB;
+  var init_app = __esm({
+    "public/js/app.js"() {
+      init_content();
+      init_prep();
+      init_guide();
+      init_tags();
+      app = document.getElementById("app");
+      userbox = document.getElementById("userbox");
+      ME = null;
+      esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      STATUS = { terkirim: "Terkirim", draf: "Draf", belum: "Belum mulai" };
+      go = (h) => {
+        if (location.hash === h) route();
+        else location.hash = h;
+      };
+      evalRoute = (id) => "evaluasi-" + id.replace("kom_", "");
+      pill = (cls, text) => `<span class="pill ${cls}">${esc(text)}</span>`;
+      confirmBox = (title, text, yes = "Ya, lanjutkan") => modal(
+        `<h3 style="margin-top:0">${esc(title)}</h3><p>${esc(text)}</p>
+   <div class="actions"><button class="btn" data-answer="yes">${esc(yes)}</button><button class="btn secondary" data-answer="no">Batal</button></div>`
+      );
+      DEMO = [
+        ["konsultan", "Konsultan / Fasilitator"],
+        ["hendra", "Bapak Hendra Wijaya, Komisaris Independen"],
+        ["ratna", "Ibu Ratna Santoso, Komisaris dari Keluarga"],
+        ["andi", "Andi Santoso, Pemegang Saham"],
+        ["bunga", "Bunga Santoso, Pemegang Saham"],
+        ["citra", "Citra Santoso, Pemegang Saham"]
+      ];
+      SUMMARY_TAB = 0;
+      GUIDE_TAB = 0;
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a[data-jump]");
+        if (!a) return;
+        e.preventDefault();
+        document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView({ behavior: "smooth" });
+      });
+      window.addEventListener("hashchange", route);
+      route();
+    }
+  });
+
+  // artifact/auth-browser.js
+  init_content();
+  var DEMO_PASSWORD = "Komisaris2026";
+  var USERNAMES = { konsultan: "konsultan", hendra: "kom_independen", ratna: "kom_keluarga", andi: "ps_andi", bunga: "ps_bunga", citra: "ps_citra" };
+  var COOKIE = "evalkom_sesi";
+  function checkLogin(username, password) {
+    const id = USERNAMES[String(username || "").trim().toLowerCase()];
+    if (!id || String(password || "") !== DEMO_PASSWORD) return null;
+    return PEOPLE.find((p) => p.id === id);
+  }
+  var makeCookie = (userId) => `${COOKIE}=${userId}`;
+  var clearCookie = () => `${COOKIE}=`;
+  function currentUser(req) {
+    const m = (req.headers.cookie || "").match(/evalkom_sesi=([\w]+)/);
+    return m ? PEOPLE.find((p) => p.id === m[1]) || null : null;
+  }
+
+  // artifact/store-browser.js
+  var backend = null;
+  var storageLabel = "Penyimpanan peramban ini (localStorage)";
+  var storageNote = null;
+  var securityNotes = [
+    "Versi artifact ini memakai login demo yang diperiksa di peramban. Ini cukup untuk peragaan kelas, bukan pengamanan sungguhan.",
+    "Sesi masuk hanya berlaku di tab ini dan hilang saat tab ditutup."
+  ];
+  var docPath = (key) => "evalkom/" + key.replace(/^meta\//, "").replace(/^evals\//, "").replace(/\.json$/, "");
+  async function init() {
+    if (backend) return backend;
+    let db = null;
+    try {
+      db = await Promise.race([
+        window.claude?.use ? window.claude.use("db") : Promise.resolve(null),
+        new Promise((r) => setTimeout(() => r(null), 8e3))
+      ]);
+    } catch {
+      db = null;
+    }
+    if (db) {
+      storageLabel = "Basis data artifact Claude (bersama)";
+      storageNote = "Data tersimpan di basis data milik artifact ini di Claude dan dapat dibaca oleh siapa pun yang diberi akses ke artifact ini. Hanya pemilik dan kontributor artifact yang dapat menyimpan jawaban. Karena itu gunakan hanya data fiktif.";
+      backend = {
+        async get(key) {
+          const s = await db.doc(docPath(key)).get();
+          return s.exists ? JSON.parse(JSON.stringify(s.data())) : null;
+        },
+        async put(key, v) {
+          await db.doc(docPath(key)).set(JSON.parse(JSON.stringify(v)));
+        },
+        async del(key) {
+          try {
+            await db.doc(docPath(key)).delete();
+          } catch {
+          }
+        }
+      };
+    } else {
+      storageNote = "Basis data artifact tidak tersedia di tampilan ini, sehingga data hanya tersimpan di peramban yang sedang dipakai. Cocok untuk peragaan di satu perangkat: berganti akun dengan tombol Keluar.";
+      const ls = (() => {
+        try {
+          localStorage.setItem("_t", "1");
+          localStorage.removeItem("_t");
+          return localStorage;
+        } catch {
+          return null;
+        }
+      })();
+      const mem = /* @__PURE__ */ new Map();
+      backend = {
+        async get(key) {
+          const v = ls ? ls.getItem("evalkom:" + key) : mem.get(key);
+          return v ? JSON.parse(v) : null;
+        },
+        async put(key, v) {
+          const t2 = JSON.stringify(v);
+          ls ? ls.setItem("evalkom:" + key, t2) : mem.set(key, t2);
+        },
+        async del(key) {
+          ls ? ls.removeItem("evalkom:" + key) : mem.delete(key);
+        }
+      };
+    }
+    return backend;
+  }
+  async function getJSON(key) {
+    return (await init()).get(key);
+  }
+  async function putJSON(key, value) {
+    return (await init()).put(key, value);
+  }
+  async function delKeys(keys) {
+    const b = await init();
+    await Promise.all(keys.map((k) => b.del(k)));
+  }
+
+  // lib/summary.js
+  init_tags();
+  init_content();
+  var round1 = (n) => Math.round(n * 10) / 10;
+  function classify(self, avg, spread) {
+    const tags = [];
+    const gap = self - avg;
+    if (gap >= 1) tags.push("beda_tinggi");
+    else if (gap <= -1) tags.push("beda_rendah");
+    else if (self >= 4 && avg >= 4) tags.push("kekuatan");
+    else if (self < 3.5 && avg < 3.5) tags.push("kembang");
+    else tags.push("selaras");
+    if (spread >= 2) tags.push("belum_satu_suara");
+    return tags;
+  }
+  function buildSummary(evals, { anonymize }) {
+    const out = [];
+    for (const c of COMMISSIONERS) {
+      const selfEval = evals[`${c.id}__${c.id}`];
+      const selfDone = selfEval?.submitted;
+      const psEvals = SHAREHOLDERS.map((s, i) => ({ s, i, e: evals[`${s.id}__${c.id}`] })).filter((x) => x.e?.submitted);
+      const label = (x) => anonymize ? `Pemegang saham ${String.fromCharCode(65 + x.i)}` : x.s.name;
+      const items = questionsFor(c.id).map((q) => {
+        const self = selfDone ? Number(selfEval.answers?.[q.id]?.score) || null : null;
+        const scores = psEvals.map((x) => Number(x.e.answers?.[q.id]?.score)).filter((v) => v >= 1);
+        const avg = scores.length ? round1(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+        const spread = scores.length ? Math.max(...scores) - Math.min(...scores) : 0;
+        const tags = self && avg ? classify(self, avg, spread) : [];
+        return {
+          id: q.id,
+          dim: q.dim,
+          text: q.other.replace("{nama} ", "").replace(/^./, (ch) => ch.toUpperCase()),
+          self,
+          selfNote: selfDone ? selfEval.answers?.[q.id]?.note || "" : "",
+          avg,
+          spread,
+          gap: self && avg ? round1(self - avg) : null,
+          tags,
+          psNotes: psEvals.map((x) => ({ who: label(x), score: Number(x.e.answers?.[q.id]?.score) || 0, note: x.e.answers?.[q.id]?.note || "" }))
+        };
+      });
+      const open = OPEN.map((o) => ({
+        id: o.id,
+        question: o.other.replace("{nama}", c.short),
+        self: selfDone ? selfEval.answers?.[o.id]?.note || "" : "",
+        ps: psEvals.map((x) => ({ who: label(x), note: x.e.answers?.[o.id]?.note || "" }))
+      }));
+      const complete = items.filter((i) => i.self && i.avg);
+      const strengths = complete.filter((i) => i.tags.includes("kekuatan") || i.tags.includes("beda_rendah")).sort((a, b) => b.avg + b.self - (a.avg + a.self)).slice(0, 3);
+      const priorities = complete.filter((i) => i.tags.some((t2) => ["beda_tinggi", "kembang", "belum_satu_suara"].includes(t2))).sort((a, b) => Math.abs(b.gap) + b.spread * 0.5 + (5 - b.avg) * 0.3 - (Math.abs(a.gap) + a.spread * 0.5 + (5 - a.avg) * 0.3)).slice(0, 3);
+      const selfAvg = complete.length ? round1(complete.reduce((a, i) => a + i.self, 0) / complete.length) : null;
+      const psAvg = complete.length ? round1(complete.reduce((a, i) => a + i.avg, 0) / complete.length) : null;
+      out.push({
+        subject: c.id,
+        name: c.name,
+        short: c.short,
+        roleLabel: c.roleLabel,
+        selfDone: !!selfDone,
+        psDone: psEvals.length,
+        psTotal: SHAREHOLDERS.length,
+        selfAvg,
+        psAvg,
+        items,
+        open,
+        strengths,
+        priorities
+      });
+    }
+    return out;
+  }
+  function evalKeys() {
+    const keys = [];
+    for (const c of COMMISSIONERS) {
+      keys.push(`${c.id}__${c.id}`);
+      for (const s of SHAREHOLDERS) keys.push(`${s.id}__${c.id}`);
+    }
+    return keys;
+  }
+
+  // lib/seed.js
+  init_content();
+  var SELF = {
+    kom_independen: { q1: 5, q2: 5, q3: 4, q4: 5, q5: 5, q6: 5, q7: 4, q8: 3, qi1: 5, qi2: 5 },
+    kom_keluarga: { q1: 4, q2: 3, q3: 3, q4: 3, q5: 4, q6: 4, q7: 5, q8: 4, qk1: 4, qk2: 4 }
+  };
+  var PS = {
+    kom_independen: {
+      ps_andi: { q1: 5, q2: 4, q3: 4, q4: 4, q5: 5, q6: 5, q7: 3, q8: 2, qi1: 4, qi2: 5 },
+      ps_bunga: { q1: 5, q2: 4, q3: 4, q4: 5, q5: 5, q6: 5, q7: 3, q8: 2, qi1: 5, qi2: 5 },
+      ps_citra: { q1: 4, q2: 3, q3: 4, q4: 4, q5: 4, q6: 5, q7: 2, q8: 3, qi1: 3, qi2: 5 }
+    },
+    kom_keluarga: {
+      ps_andi: { q1: 4, q2: 3, q3: 3, q4: 2, q5: 5, q6: 4, q7: 4, q8: 5, qk1: 3, qk2: 4 },
+      ps_bunga: { q1: 4, q2: 3, q3: 2, q4: 2, q5: 4, q6: 4, q7: 5, q8: 5, qk1: 4, qk2: 4 },
+      ps_citra: { q1: 3, q2: 2, q3: 3, q4: 3, q5: 4, q6: 4, q7: 3, q8: 4, qk1: 2, qk2: 2 }
+    }
+  };
+  var SELF_NOTES = {
+    kom_independen: {
+      default: "Dalam setahun terakhir saya berusaha konsisten membaca materi rapat dan memberi pandangan berbasis data.",
+      q8: "Saya akui belum banyak meluangkan waktu khusus untuk berdiskusi dengan generasi penerus.",
+      o1: "Mendorong direksi menyusun rencana mitigasi risiko bahan baku sebelum harga naik.",
+      o2: "Ingin lebih rutin berbagi wawasan dengan generasi penerus. Mohon dijadwalkan sesi bulanan."
+    },
+    kom_keluarga: {
+      default: "Saya mengikuti perkembangan perusahaan dan menjaga komunikasi dengan keluarga.",
+      q3: "Terkadang saya ikut memberi arahan langsung ke manajer karena sudah lama mengenal mereka.",
+      o1: "Menjaga suasana keluarga tetap rukun saat ada perbedaan pendapat soal dividen.",
+      o2: "Ingin belajar membaca laporan keuangan lebih dalam. Butuh pelatihan singkat untuk komisaris."
+    }
+  };
+  var PS_NOTES = {
+    kom_independen: {
+      default: "Masukan beliau dalam rapat biasanya tajam dan disertai data.",
+      q7: "Penjelasan beliau kadang terlalu teknis sehingga kami yang muda sulit mengikuti.",
+      q8: "Kami berharap ada lebih banyak waktu untuk bertanya langsung kepada beliau.",
+      qi1: "Pernah menyampaikan keberatan terhadap rencana ekspansi dengan sopan dan alasan yang jelas.",
+      o1: "Mendorong perusahaan lebih siap menghadapi risiko harga bahan baku.",
+      o2: "Mohon penjelasan yang lebih sederhana dan sesi tanya jawab rutin dengan generasi muda."
+    },
+    kom_keluarga: {
+      default: "Ibu sangat peduli pada keluarga dan perusahaan.",
+      q3: "Kadang Ibu memberi instruksi langsung ke manajer, sehingga direksi terlihat sungkan.",
+      q4: "Kami jarang melihat Ibu meminta data pendukung dalam rapat.",
+      qk1: "Perlu lebih jelas pemisahan antara kepentingan cabang keluarga dan perusahaan.",
+      o1: "Menjaga hubungan keluarga tetap harmonis dan mengenalkan kami pada bisnis.",
+      o2: "Mungkin bisa lebih fokus pada pengawasan dan membiarkan direksi menjalankan operasional."
+    }
+  };
+  var VARIANT = {
+    kom_independen: {
+      ps_bunga: { o1: "Keberanian beliau mengingatkan direksi soal risiko utang saat rencana ekspansi.", q2: "Masukan soal ekspansi cukup membantu, meski kami belum melihat tindak lanjutnya." },
+      ps_citra: { o2: "Kami ingin beliau lebih sering hadir di pertemuan keluarga agar kami bisa belajar.", qi1: "Saya belum banyak melihat beliau berbeda pendapat secara terbuka di rapat gabungan." }
+    },
+    kom_keluarga: {
+      ps_bunga: { o1: "Ibu selalu mengingatkan nilai kejujuran yang diwariskan pendiri.", q7: "Ibu mudah dihubungi dan selalu menjelaskan dengan sabar." },
+      ps_citra: { o2: "Pemisahan kepentingan cabang keluarga perlu lebih jelas, misalnya soal penunjukan pemasok.", qk2: "Saya merasa aspirasi cabang keluarga kami belum banyak didengar." }
+    }
+  };
+  function seedEvals() {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const out = {};
+    for (const c of COMMISSIONERS) {
+      const qs = questionsFor(c.id);
+      const mk = (scores, notes) => {
+        const answers = {};
+        for (const q of qs) answers[q.id] = { score: scores[q.id], note: notes[q.id] || notes.default };
+        answers.o1 = { note: notes.o1 };
+        answers.o2 = { note: notes.o2 };
+        return { answers, submitted: true, submittedAt: now, updatedAt: now, sample: true };
+      };
+      out[`${c.id}__${c.id}`] = mk(SELF[c.id], SELF_NOTES[c.id]);
+      for (const s of SHAREHOLDERS) out[`${s.id}__${c.id}`] = mk(PS[c.id][s.id], { ...PS_NOTES[c.id], ...VARIANT[c.id][s.id] || {} });
+    }
+    return out;
+  }
+
+  // api/main.js
+  init_content();
+  var STATE_KEY = "meta/state.json";
+  var evalKey = (evaluator, subject) => `evals/${evaluator}__${subject}.json`;
+  var MAX_NOTE = 2e3;
+  async function readBody(req) {
+    if (req.body && typeof req.body === "object") return req.body;
+    if (typeof req.body === "string") {
+      try {
+        return JSON.parse(req.body);
+      } catch {
+        return {};
+      }
+    }
+    const chunks = [];
+    for await (const ch of req) chunks.push(ch);
+    try {
+      return JSON.parse(Buffer.concat(chunks).toString() || "{}");
+    } catch {
+      return {};
+    }
+  }
+  function send(res, status, data, headers = {}) {
+    res.statusCode = status;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+    res.end(JSON.stringify(data));
+  }
+  async function getState() {
+    return await getJSON(STATE_KEY) || { shared: false, prep: {} };
+  }
+  async function allEvals() {
+    const keys = evalKeys();
+    const vals = await Promise.all(keys.map((k) => getJSON(`evals/${k}.json`)));
+    const out = {};
+    keys.forEach((k, i) => {
+      if (vals[i]) out[k] = vals[i];
+    });
+    return out;
+  }
+  function progress(evals, state) {
+    return COMMISSIONERS.map((c) => ({
+      subject: c.id,
+      self: evals[`${c.id}__${c.id}`]?.submitted ? "terkirim" : evals[`${c.id}__${c.id}`] ? "draf" : "belum",
+      shareholders: SHAREHOLDERS.map((s) => ({
+        id: s.id,
+        prep: !!state.prep?.[s.id],
+        status: evals[`${s.id}__${c.id}`]?.submitted ? "terkirim" : evals[`${s.id}__${c.id}`] ? "draf" : "belum"
+      }))
+    }));
+  }
+  function canEvaluate(user, subject, evals, state) {
+    const subj = person(subject);
+    if (!subj || subj.role !== "komisaris") return "Komisaris tidak ditemukan.";
+    if (user.role === "komisaris") return user.id === subject ? null : "Komisaris hanya mengisi penilaian diri sendiri.";
+    if (user.role === "pemegang_saham") {
+      if (!state.prep?.[user.id]) return "Silakan selesaikan modul persiapan terlebih dahulu.";
+      if (!evals[`${subject}__${subject}`]?.submitted) return `${subj.short} belum mengirim penilaian diri. Penilaian pemegang saham dibuka setelah itu.`;
+      return null;
+    }
+    return "Peran ini tidak mengisi evaluasi.";
+  }
+  function sanitize(answers, subject, allowUnknown) {
+    const clean = {};
+    for (const q of questionsFor(subject)) {
+      const a = answers?.[q.id] || {};
+      const score = a.score === null || a.score === void 0 || a.score === "" ? NaN : Number(a.score);
+      clean[q.id] = { score: score >= 1 && score <= 5 || allowUnknown && score === 0 ? Math.round(score) : null, note: String(a.note || "").slice(0, MAX_NOTE) };
+    }
+    for (const o of OPEN) clean[o.id] = { note: String(answers?.[o.id]?.note || "").slice(0, MAX_NOTE) };
+    return clean;
+  }
+  function incomplete(clean, subject) {
+    const missing = [];
+    for (const q of questionsFor(subject)) {
+      if (clean[q.id].score === null || clean[q.id].note.trim().length < 5) missing.push(q.id);
+    }
+    for (const o of OPEN) if (clean[o.id].note.trim().length < 5) missing.push(o.id);
+    return missing;
+  }
+  async function handler(req, res) {
+    const url = new URL(req.url, "http://x");
+    const a = url.searchParams.get("a");
+    try {
+      if (a === "login" && req.method === "POST") {
+        const { username, password } = await readBody(req);
+        const user2 = checkLogin(username, password);
+        if (!user2) return send(res, 401, { error: "Nama pengguna atau kata sandi belum tepat." });
+        return send(res, 200, { user: user2 }, { "Set-Cookie": makeCookie(user2.id) });
+      }
+      if (a === "logout") return send(res, 200, { ok: true }, { "Set-Cookie": clearCookie() });
+      const user = currentUser(req);
+      if (!user) return send(res, 401, { error: "Sesi berakhir. Silakan masuk kembali." });
+      if (a === "me") {
+        const [state, evals] = await Promise.all([getState(), allEvals()]);
+        return send(res, 200, {
+          user,
+          people: PEOPLE,
+          shared: !!state.shared,
+          prepDone: !!state.prep?.[user.id],
+          progress: progress(evals, state),
+          storage: storageLabel,
+          storageNote,
+          securityNotes
+        });
+      }
+      if (a === "prep" && req.method === "POST") {
+        if (user.role !== "pemegang_saham") return send(res, 403, { error: "Hanya untuk pemegang saham." });
+        const state = await getState();
+        state.prep = { ...state.prep || {}, [user.id]: (/* @__PURE__ */ new Date()).toISOString() };
+        await putJSON(STATE_KEY, state);
+        return send(res, 200, { ok: true });
+      }
+      if (a === "eval" && req.method === "GET") {
+        const subject = url.searchParams.get("subject");
+        const [state, evals] = await Promise.all([getState(), allEvals()]);
+        const blocked = canEvaluate(user, subject, evals, state);
+        if (blocked) return send(res, 403, { error: blocked });
+        return send(res, 200, { evaluation: evals[`${user.id}__${subject}`] || null });
+      }
+      if (a === "eval" && req.method === "POST") {
+        const { subject, answers, submit } = await readBody(req);
+        const [state, evals] = await Promise.all([getState(), allEvals()]);
+        const blocked = canEvaluate(user, subject, evals, state);
+        if (blocked) return send(res, 403, { error: blocked });
+        const existing = evals[`${user.id}__${subject}`];
+        if (existing?.submitted) return send(res, 409, { error: "Penilaian ini sudah dikirim dan tidak dapat diubah lagi." });
+        const clean = sanitize(answers, subject, user.role === "pemegang_saham");
+        if (submit) {
+          const missing = incomplete(clean, subject);
+          if (missing.length) return send(res, 400, { error: "Masih ada pertanyaan yang belum lengkap (nilai dan penjelasan singkat).", missing });
+        }
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        const doc = { answers: clean, submitted: !!submit, updatedAt: now, ...submit ? { submittedAt: now } : {} };
+        await putJSON(evalKey(user.id, subject), doc);
+        return send(res, 200, { ok: true, evaluation: doc });
+      }
+      if (a === "summary") {
+        const [state, evals] = await Promise.all([getState(), allEvals()]);
+        const isKons = user.role === "konsultan";
+        if (!isKons && !state.shared) return send(res, 403, { error: "Ringkasan belum dibagikan oleh konsultan." });
+        let summary = buildSummary(evals, { anonymize: !isKons });
+        if (user.role === "komisaris") summary = summary.filter((s) => s.subject === user.id);
+        return send(res, 200, { summary, shared: !!state.shared, generatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+      }
+      if (user.role !== "konsultan") return send(res, 403, { error: "Tindakan ini hanya untuk konsultan." });
+      if (a === "share" && req.method === "POST") {
+        const { shared } = await readBody(req);
+        const state = await getState();
+        state.shared = !!shared;
+        await putJSON(STATE_KEY, state);
+        return send(res, 200, { ok: true, shared: state.shared });
+      }
+      if (a === "seed" && req.method === "POST") {
+        const data = seedEvals();
+        await Promise.all(Object.entries(data).map(([k, v]) => putJSON(`evals/${k}.json`, v)));
+        const state = await getState();
+        state.prep = Object.fromEntries(SHAREHOLDERS.map((s) => [s.id, (/* @__PURE__ */ new Date()).toISOString()]));
+        await putJSON(STATE_KEY, state);
+        return send(res, 200, { ok: true });
+      }
+      if (a === "reset" && req.method === "POST") {
+        await delKeys(evalKeys().map((k) => `evals/${k}.json`));
+        await putJSON(STATE_KEY, { shared: false, prep: {} });
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 404, { error: "Tidak dikenal." });
+    } catch (e) {
+      console.error(e);
+      return send(res, 500, { error: "Terjadi kendala di server. Silakan coba lagi." });
+    }
+  }
+
+  // artifact/entry.js
+  var SKEY = "evalkom_sesi_tab";
+  var session = (() => {
+    try {
+      return sessionStorage.getItem(SKEY) || "";
+    } catch {
+      return "";
+    }
+  })();
+  var setSession = (v) => {
+    session = v;
+    try {
+      v ? sessionStorage.setItem(SKEY, v) : sessionStorage.removeItem(SKEY);
+    } catch {
+    }
+  };
+  window.EVALKOM_LOCAL = (action, { method, body, query }) => new Promise((resolve) => {
+    const req = { method, url: `/api/main?a=${action}${query || ""}`, headers: { cookie: session ? `evalkom_sesi=${session}` : "" }, body: body || {} };
+    const headers = {};
+    const res = {
+      statusCode: 200,
+      setHeader(k, v) {
+        headers[k.toLowerCase()] = v;
+      },
+      end(txt) {
+        const c = headers["set-cookie"];
+        if (c) setSession(c.split("=")[1] || "");
+        resolve({ status: this.statusCode, data: JSON.parse(txt || "{}") });
+      }
+    };
+    handler(req, res);
+  });
+  window.EVALKOM_SAVE = async (filename, blob) => {
+    const dl = window.claude?.use ? await window.claude.use("downloads") : null;
+    if (!dl) {
+      const e = new Error("unavailable");
+      e.userMessage = "Unduhan tidak tersedia di tampilan ini. Buka artifact di claude.ai sebagai pemilik atau kontributor.";
+      throw e;
+    }
+    try {
+      await dl.save({ filename, data: blob });
+      return "saved";
+    } catch (err) {
+      if (err?.code === "declined") return "declined";
+      const e = new Error(err?.message || "gagal");
+      e.userMessage = "PDF tidak dapat disimpan di tampilan ini.";
+      throw e;
+    }
+  };
+  init();
+  Promise.resolve().then(() => init_app());
+})();
+
+</script>
+</body>
+</html>
