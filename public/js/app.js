@@ -243,7 +243,7 @@ function viewPrep() {
         ? `<p class="ok">Anda sudah menyelesaikan modul ini. Silakan lanjut ke evaluasi.</p><a class="btn" href="#beranda">Ke beranda</a>`
         : `<label style="display:flex;gap:.6rem;align-items:flex-start"><input type="checkbox" id="ack" style="margin-top:.4rem">
              <span>Saya sudah membaca modul ini dan memahami bahwa evaluasi bertujuan untuk perbaikan bersama, dengan menilai perilaku terkait peran secara sopan.</span></label>
-           <div class="actions"><button class="btn" id="done" disabled>Tandai selesai dan lanjut ke evaluasi</button></div>`)
+           <div class="actions"><button class="btn" id="done" disabled>Tandai selesai dan lanjut ke evaluasi</button></div><div id="prepErr"></div>`)
         : `<p class="muted">Halaman ini dibaca oleh pemegang saham sebelum mengisi evaluasi.</p>`}
     </div>`;
   const quiz = document.getElementById('quiz');
@@ -260,7 +260,15 @@ function viewPrep() {
   if (ack) {
     const done = document.getElementById('done');
     ack.onchange = () => { done.disabled = !ack.checked; };
-    done.onclick = async () => { await api('prep', { method: 'POST' }); await loadMe(); go('#beranda'); };
+    done.onclick = async () => {
+      const msg = document.getElementById('prepErr');
+      done.disabled = true; if (msg) msg.innerHTML = '';
+      try { await api('prep', { method: 'POST' }); await loadMe(); go('#beranda'); }
+      catch (e) {
+        done.disabled = !ack.checked;
+        if (msg) msg.innerHTML = `<div class="error">${esc(e.message)}</div>`;;
+      }
+    };
   }
 }
 
