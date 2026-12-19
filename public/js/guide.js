@@ -1,5 +1,6 @@
 // Panduan sesi tatap muka untuk konsultan, disusun dari ringkasan evaluasi.
 import { person } from './content.js';
+import { readiness, PENDING } from './tags.js';
 
 const TAG_Q = {
   beda_tinggi: it => `“Dari sudut pandang ${it._sapa}, seperti apa hal ini berjalan selama setahun terakhir? Kalau boleh, kami ingin mendengar contohnya.” Lalu persilakan pemegang saham menyampaikan pengamatan mereka dengan contoh.`,
@@ -45,11 +46,12 @@ export function buildGuide(s) {
     prompts: i.tags.filter(t => TAG_Q[t]).map(t => TAG_Q[t]({ ...i, _sapa: sapa })),
   }));
 
+  const ready = readiness(s).complete;
   const order = [
     { dur: '5 menit', title: 'Pembukaan', body: 'Bacakan skrip pembukaan dan sepakati aturan diskusi.' },
-    { dur: '10 menit', title: 'Apresiasi', body: strengths.length ? 'Mulai dari kekuatan agar suasana hangat. Juru bicara pemegang saham menyampaikan apresiasi dengan contoh.' : 'Belum ada butir kekuatan yang jelas dari data. Mulai dengan ucapan terima kasih atas kontribusi umum.' },
+    { dur: '10 menit', title: 'Apresiasi', body: strengths.length ? 'Mulai dari kekuatan agar suasana hangat. Juru bicara pemegang saham menyampaikan apresiasi dengan contoh.' : ready ? 'Belum ada butir kekuatan yang jelas dari data. Mulai dengan ucapan terima kasih atas kontribusi umum.' : `${PENDING} Sementara, mulai dengan ucapan terima kasih atas kontribusi umum.` },
     { dur: '10 menit', title: `Refleksi ${s.short}`, body: `Persilakan ${s.short} menceritakan kontribusi yang paling bernilai menurut beliau dan hal yang ingin ditingkatkan (jawaban pertanyaan terbuka).` },
-    { dur: '25 menit', title: 'Pembahasan perbedaan persepsi', body: discuss.length ? 'Bahas paling banyak tiga butir prioritas di bawah. Dengarkan sudut pandang komisaris lebih dulu, lalu pemegang saham.' : 'Pandangan kedua sisi cukup selaras. Gunakan waktu untuk mendalami harapan ke depan.' },
+    { dur: '25 menit', title: 'Pembahasan perbedaan persepsi', body: discuss.length ? 'Bahas paling banyak tiga butir prioritas di bawah. Dengarkan sudut pandang komisaris lebih dulu, lalu pemegang saham.' : ready ? 'Pandangan kedua sisi cukup selaras. Gunakan waktu untuk mendalami harapan ke depan.' : `${PENDING} Lengkapi evaluasi sebelum menentukan butir yang dibahas.` },
     { dur: '15 menit', title: 'Kesepakatan pengembangan', body: 'Sepakati 1 sampai 3 langkah konkret: apa yang dilakukan, dukungan apa dari keluarga atau perusahaan, dan kapan ditinjau.' },
     { dur: '5 menit', title: 'Penutup', body: `Rangkum kesepakatan, ucapkan terima kasih kepada ${s.short}, dan sampaikan jadwal tindak lanjut.` },
   ];

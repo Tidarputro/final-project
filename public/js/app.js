@@ -1,7 +1,7 @@
 import { PEOPLE, COMMISSIONERS, SHAREHOLDERS, SCALE, OPEN, questionsFor, fillName, person } from './content.js';
 import { PREP_HTML, QUIZ } from './prep.js';
 import { buildGuide } from './guide.js';
-import { TAGS } from './tags.js';
+import { TAGS, readiness, emptyStrengths, emptyPriorities } from './tags.js';
 
 const app = document.getElementById('app');
 const userbox = document.getElementById('userbox');
@@ -378,6 +378,7 @@ async function viewSummary() {
   if (SUMMARY_TAB >= list.length) SUMMARY_TAB = 0;
   const s = list[SUMMARY_TAB];
   const isKons = ME.user.role === 'konsultan';
+  const rd = readiness(s);
 
   const pos = v => `${((v - 1) / 4) * 100}%`;
   const row = i => `<div class="compare">
@@ -412,13 +413,15 @@ async function viewSummary() {
         <div class="stat"><div class="v">${s.psAvg ?? '-'}</div><div class="l">Rata-rata pemegang saham</div></div>
         <div class="stat"><div class="v">${s.psDone}/${s.psTotal}</div><div class="l">Pemegang saham mengirim</div></div>
       </div>
-      ${!s.selfDone || !s.psDone ? `<p class="error small" style="margin-top:1rem">Data belum lengkap: ${!s.selfDone ? 'penilaian diri belum dikirim. ' : ''}${!s.psDone ? 'belum ada pemegang saham yang mengirim.' : ''}</p>` : ''}
+      ${rd.complete ? '' : `<p class="error small" style="margin-top:1rem">${esc(rd.banner)}</p>`}
     </div>
     <div class="grid">
       <div class="card soft"><h3 style="margin-top:0">Kekuatan untuk diapresiasi</h3>
-        ${s.strengths.length ? `<ul>${s.strengths.map(i => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join('')}</ul>` : '<p class="muted">Belum ada butir yang menonjol.</p>'}</div>
+        ${s.strengths.length ? `<ul>${s.strengths.map(i => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join('')}</ul>` : `<p class="muted">${esc(emptyStrengths(s))}</p>`}
+        ${rd.provisional && s.strengths.length ? `<p class="small muted">${esc(rd.provisional)}</p>` : ''}</div>
       <div class="card gold"><h3 style="margin-top:0">Prioritas pembahasan</h3>
-        ${s.priorities.length ? `<ul>${s.priorities.map(i => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join('')}</ul>` : '<p class="muted">Pandangan kedua sisi cukup selaras.</p>'}</div>
+        ${s.priorities.length ? `<ul>${s.priorities.map(i => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join('')}</ul>` : `<p class="muted">${esc(emptyPriorities(s))}</p>`}
+        ${rd.provisional && s.priorities.length ? `<p class="small muted">${esc(rd.provisional)}</p>` : ''}</div>
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem">
@@ -473,7 +476,7 @@ async function viewGuide() {
     <h1>Panduan sesi tatap muka</h1>
     <p class="lead">Disusun otomatis dari hasil evaluasi. Sesuaikan dengan situasi keluarga dan karakter komisaris.</p>
     <div class="tabs">${summary.map((x, k) => `<button data-tab="${k}" class="${k === GUIDE_TAB ? 'on' : ''}">Sesi dengan ${esc(x.short)}</button>`).join('')}</div>
-    ${!s.selfDone || !s.psDone ? `<div class="error">Data evaluasi untuk ${esc(s.short)} belum lengkap, sehingga panduan masih umum.</div>` : ''}
+    ${readiness(s).complete ? '' : `<div class="error">${esc(readiness(s).banner)} ${readiness(s).partial ? 'Butir di panduan ini masih sementara.' : 'Panduan masih umum.'}</div>`}
     <div class="card"><h2 style="margin-top:0">1. Persiapan sebelum sesi</h2><ul>${g.before.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
     <div class="card"><h2 style="margin-top:0">2. Skrip pembukaan</h2><div class="script">${esc(g.opening)}</div>
       <h3>Aturan diskusi yang disepakati di awal</h3><ul>${g.rules.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
@@ -481,9 +484,9 @@ async function viewGuide() {
       <ol class="timeline">${g.order.map(o => `<li><div class="dur">${esc(o.dur)}</div><b>${esc(o.title)}</b><p class="muted" style="margin:.2rem 0">${esc(o.body)}</p></li>`).join('')}</ol></div>
     <div class="grid">
       <div class="card soft"><h3 style="margin-top:0">Kalimat apresiasi</h3>
-        ${g.strengths.length ? g.strengths.map(x => `<p class="script" style="font-size:.95rem">${esc(x.line)}</p>`).join('') : '<p class="muted">Belum ada butir kekuatan yang menonjol.</p>'}</div>
+        ${g.strengths.length ? g.strengths.map(x => `<p class="script" style="font-size:.95rem">${esc(x.line)}</p>`).join('') : `<p class="muted">${esc(readiness(s).complete ? 'Belum ada butir kekuatan yang menonjol.' : emptyStrengths(s))}</p>`}</div>
       <div class="card gold"><h3 style="margin-top:0">Butir prioritas dan pertanyaan pemandu</h3>
-        ${g.discuss.length ? g.discuss.map(d => `<p><b>${esc(d.text)}</b> <span class="small muted">(diri ${d.self}, PS ${d.avg})</span></p><ul>${d.prompts.map(p => `<li class="small">${esc(p)}</li>`).join('')}</ul>`).join('') : '<p class="muted">Tidak ada perbedaan besar.</p>'}</div>
+        ${g.discuss.length ? g.discuss.map(d => `<p><b>${esc(d.text)}</b> <span class="small muted">(diri ${d.self}, PS ${d.avg})</span></p><ul>${d.prompts.map(p => `<li class="small">${esc(p)}</li>`).join('')}</ul>`).join('') : `<p class="muted">${esc(readiness(s).complete ? 'Tidak ada perbedaan besar.' : emptyPriorities(s))}</p>`}</div>
     </div>
     <div class="card"><h2 style="margin-top:0">4. Skrip penutup</h2><div class="script">${esc(g.closing)}</div></div>
     <div class="card"><h2 style="margin-top:0">5. Yang sebaiknya dihindari</h2>

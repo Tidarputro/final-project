@@ -335,7 +335,30 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
   });
 
   // public/js/tags.js
-  var TAGS;
+  function readiness(s) {
+    const missing = [];
+    if (!s.selfDone) missing.push("penilaian diri belum dikirim");
+    const left = s.psTotal - s.psDone;
+    if (s.psDone === 0) missing.push("belum ada pemegang saham yang mengirim");
+    else if (left > 0) missing.push(`${left} dari ${s.psTotal} pemegang saham belum mengirim`);
+    const complete = missing.length === 0;
+    const partial = !complete && s.selfDone && s.psDone > 0;
+    const text = missing.join("; ");
+    return {
+      complete,
+      partial,
+      missing,
+      banner: complete ? "" : `Data belum lengkap: ${text}.`,
+      provisional: partial ? `Hasil sementara, berdasarkan ${s.psDone} dari ${s.psTotal} pemegang saham.` : ""
+    };
+  }
+  function emptyStrengths(s) {
+    return readiness(s).complete ? "Belum ada butir yang menonjol." : PENDING;
+  }
+  function emptyPriorities(s) {
+    return readiness(s).complete ? "Pandangan kedua sisi cukup selaras." : PENDING;
+  }
+  var TAGS, PENDING;
   var init_tags = __esm({
     "public/js/tags.js"() {
       TAGS = {
@@ -346,6 +369,7 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
         selaras: { label: "Selaras", advice: "Pandangan kedua sisi cukup dekat. Cukup dikonfirmasi singkat." },
         belum_satu_suara: { label: "Pemegang saham belum satu suara", advice: "Samakan pandangan dulu dalam pertemuan internal pemegang saham sebelum sesi dengan komisaris." }
       };
+      PENDING = "Belum dapat ditentukan: menunggu data lengkap.";
     }
   });
 
@@ -520,11 +544,12 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
       avg: i.avg,
       prompts: i.tags.filter((t2) => TAG_Q[t2]).map((t2) => TAG_Q[t2]({ ...i, _sapa: sapa }))
     }));
+    const ready = readiness(s).complete;
     const order = [
       { dur: "5 menit", title: "Pembukaan", body: "Bacakan skrip pembukaan dan sepakati aturan diskusi." },
-      { dur: "10 menit", title: "Apresiasi", body: strengths.length ? "Mulai dari kekuatan agar suasana hangat. Juru bicara pemegang saham menyampaikan apresiasi dengan contoh." : "Belum ada butir kekuatan yang jelas dari data. Mulai dengan ucapan terima kasih atas kontribusi umum." },
+      { dur: "10 menit", title: "Apresiasi", body: strengths.length ? "Mulai dari kekuatan agar suasana hangat. Juru bicara pemegang saham menyampaikan apresiasi dengan contoh." : ready ? "Belum ada butir kekuatan yang jelas dari data. Mulai dengan ucapan terima kasih atas kontribusi umum." : `${PENDING} Sementara, mulai dengan ucapan terima kasih atas kontribusi umum.` },
       { dur: "10 menit", title: `Refleksi ${s.short}`, body: `Persilakan ${s.short} menceritakan kontribusi yang paling bernilai menurut beliau dan hal yang ingin ditingkatkan (jawaban pertanyaan terbuka).` },
-      { dur: "25 menit", title: "Pembahasan perbedaan persepsi", body: discuss.length ? "Bahas paling banyak tiga butir prioritas di bawah. Dengarkan sudut pandang komisaris lebih dulu, lalu pemegang saham." : "Pandangan kedua sisi cukup selaras. Gunakan waktu untuk mendalami harapan ke depan." },
+      { dur: "25 menit", title: "Pembahasan perbedaan persepsi", body: discuss.length ? "Bahas paling banyak tiga butir prioritas di bawah. Dengarkan sudut pandang komisaris lebih dulu, lalu pemegang saham." : ready ? "Pandangan kedua sisi cukup selaras. Gunakan waktu untuk mendalami harapan ke depan." : `${PENDING} Lengkapi evaluasi sebelum menentukan butir yang dibahas.` },
       { dur: "15 menit", title: "Kesepakatan pengembangan", body: "Sepakati 1 sampai 3 langkah konkret: apa yang dilakukan, dukungan apa dari keluarga atau perusahaan, dan kapan ditinjau." },
       { dur: "5 menit", title: "Penutup", body: `Rangkum kesepakatan, ucapkan terima kasih kepada ${s.short}, dan sampaikan jadwal tindak lanjut.` }
     ];
@@ -541,6 +566,7 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
   var init_guide = __esm({
     "public/js/guide.js"() {
       init_content();
+      init_tags();
       TAG_Q = {
         beda_tinggi: (it) => `\u201CDari sudut pandang ${it._sapa}, seperti apa hal ini berjalan selama setahun terakhir? Kalau boleh, kami ingin mendengar contohnya.\u201D Lalu persilakan pemegang saham menyampaikan pengamatan mereka dengan contoh.`,
         kembang: (it) => `\u201CKedua pihak melihat hal ini masih bisa ditingkatkan. Menurut ${it._sapa}, dukungan apa yang paling membantu?\u201D`,
@@ -651,9 +677,11 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
         { columnStyles: { 0: { cellWidth: 28 }, 1: { cellWidth: 70 }, 2: { cellWidth: 11, halign: "center" }, 3: { cellWidth: 11, halign: "center" }, 4: { cellWidth: 14, halign: "center" } } }
       );
       heading("Kekuatan yang perlu diapresiasi", 12);
-      bullets(s.strengths.length ? s.strengths.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg})`) : ["Belum ada butir yang menonjol."]);
+      const rd = readiness(s);
+      if (rd.provisional) para(rd.provisional, 9, "italic");
+      bullets(s.strengths.length ? s.strengths.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg})`) : [emptyStrengths(s)]);
       heading("Prioritas pembahasan", 12);
-      bullets(s.priorities.length ? s.priorities.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg}). ${i.tags.map((k) => TAGS[k].advice).join(" ")}`) : ["Pandangan kedua sisi cukup selaras."]);
+      bullets(s.priorities.length ? s.priorities.map((i) => `${i.text} (Diri ${i.self}, PS ${i.avg}). ${i.tags.map((k) => TAGS[k].advice).join(" ")}`) : [emptyPriorities(s)]);
       heading("Jawaban terbuka", 12);
       for (const o of s.open) {
         para(o.question, 10, "bold");
@@ -968,7 +996,7 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
     <div class="card soft" id="finish">
       ${isPS ? ME.prepDone ? `<p class="ok">Anda sudah menyelesaikan modul ini. Silakan lanjut ke evaluasi.</p><a class="btn" href="#beranda">Ke beranda</a>` : `<label style="display:flex;gap:.6rem;align-items:flex-start"><input type="checkbox" id="ack" style="margin-top:.4rem">
              <span>Saya sudah membaca modul ini dan memahami bahwa evaluasi bertujuan untuk perbaikan bersama, dengan menilai perilaku terkait peran secara sopan.</span></label>
-           <div class="actions"><button class="btn" id="done" disabled>Tandai selesai dan lanjut ke evaluasi</button></div>` : `<p class="muted">Halaman ini dibaca oleh pemegang saham sebelum mengisi evaluasi.</p>`}
+           <div class="actions"><button class="btn" id="done" disabled>Tandai selesai dan lanjut ke evaluasi</button></div><div id="prepErr"></div>` : `<p class="muted">Halaman ini dibaca oleh pemegang saham sebelum mengisi evaluasi.</p>`}
     </div>`;
     const quiz = document.getElementById("quiz");
     quiz.innerHTML = QUIZ.map((q, i) => `
@@ -988,9 +1016,18 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
         done.disabled = !ack.checked;
       };
       done.onclick = async () => {
-        await api("prep", { method: "POST" });
-        await loadMe();
-        go("#beranda");
+        const msg = document.getElementById("prepErr");
+        done.disabled = true;
+        if (msg) msg.innerHTML = "";
+        try {
+          await api("prep", { method: "POST" });
+          await loadMe();
+          go("#beranda");
+        } catch (e) {
+          done.disabled = !ack.checked;
+          if (msg) msg.innerHTML = `<div class="error">${esc(e.message)}</div>`;
+          ;
+        }
       };
     }
   }
@@ -1099,6 +1136,7 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
     if (SUMMARY_TAB >= list.length) SUMMARY_TAB = 0;
     const s = list[SUMMARY_TAB];
     const isKons = ME.user.role === "konsultan";
+    const rd = readiness(s);
     const pos = (v) => `${(v - 1) / 4 * 100}%`;
     const row = (i) => `<div class="compare">
       <div><div class="small" style="color:var(--gold);font-weight:700">${esc(i.dim)}</div>
@@ -1131,13 +1169,15 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
         <div class="stat"><div class="v">${s.psAvg ?? "-"}</div><div class="l">Rata-rata pemegang saham</div></div>
         <div class="stat"><div class="v">${s.psDone}/${s.psTotal}</div><div class="l">Pemegang saham mengirim</div></div>
       </div>
-      ${!s.selfDone || !s.psDone ? `<p class="error small" style="margin-top:1rem">Data belum lengkap: ${!s.selfDone ? "penilaian diri belum dikirim. " : ""}${!s.psDone ? "belum ada pemegang saham yang mengirim." : ""}</p>` : ""}
+      ${rd.complete ? "" : `<p class="error small" style="margin-top:1rem">${esc(rd.banner)}</p>`}
     </div>
     <div class="grid">
       <div class="card soft"><h3 style="margin-top:0">Kekuatan untuk diapresiasi</h3>
-        ${s.strengths.length ? `<ul>${s.strengths.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : '<p class="muted">Belum ada butir yang menonjol.</p>'}</div>
+        ${s.strengths.length ? `<ul>${s.strengths.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : `<p class="muted">${esc(emptyStrengths(s))}</p>`}
+        ${rd.provisional && s.strengths.length ? `<p class="small muted">${esc(rd.provisional)}</p>` : ""}</div>
       <div class="card gold"><h3 style="margin-top:0">Prioritas pembahasan</h3>
-        ${s.priorities.length ? `<ul>${s.priorities.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : '<p class="muted">Pandangan kedua sisi cukup selaras.</p>'}</div>
+        ${s.priorities.length ? `<ul>${s.priorities.map((i) => `<li>${esc(i.text)} <span class="small muted">(diri ${i.self}, PS ${i.avg})</span></li>`).join("")}</ul>` : `<p class="muted">${esc(emptyPriorities(s))}</p>`}
+        ${rd.provisional && s.priorities.length ? `<p class="small muted">${esc(rd.provisional)}</p>` : ""}</div>
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem">
@@ -1190,7 +1230,7 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
     <h1>Panduan sesi tatap muka</h1>
     <p class="lead">Disusun otomatis dari hasil evaluasi. Sesuaikan dengan situasi keluarga dan karakter komisaris.</p>
     <div class="tabs">${summary.map((x, k) => `<button data-tab="${k}" class="${k === GUIDE_TAB ? "on" : ""}">Sesi dengan ${esc(x.short)}</button>`).join("")}</div>
-    ${!s.selfDone || !s.psDone ? `<div class="error">Data evaluasi untuk ${esc(s.short)} belum lengkap, sehingga panduan masih umum.</div>` : ""}
+    ${readiness(s).complete ? "" : `<div class="error">${esc(readiness(s).banner)} ${readiness(s).partial ? "Butir di panduan ini masih sementara." : "Panduan masih umum."}</div>`}
     <div class="card"><h2 style="margin-top:0">1. Persiapan sebelum sesi</h2><ul>${g.before.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>
     <div class="card"><h2 style="margin-top:0">2. Skrip pembukaan</h2><div class="script">${esc(g.opening)}</div>
       <h3>Aturan diskusi yang disepakati di awal</h3><ul>${g.rules.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>
@@ -1198,9 +1238,9 @@ details summary { cursor: pointer; color: var(--green-2); font-size: .88rem; fon
       <ol class="timeline">${g.order.map((o) => `<li><div class="dur">${esc(o.dur)}</div><b>${esc(o.title)}</b><p class="muted" style="margin:.2rem 0">${esc(o.body)}</p></li>`).join("")}</ol></div>
     <div class="grid">
       <div class="card soft"><h3 style="margin-top:0">Kalimat apresiasi</h3>
-        ${g.strengths.length ? g.strengths.map((x) => `<p class="script" style="font-size:.95rem">${esc(x.line)}</p>`).join("") : '<p class="muted">Belum ada butir kekuatan yang menonjol.</p>'}</div>
+        ${g.strengths.length ? g.strengths.map((x) => `<p class="script" style="font-size:.95rem">${esc(x.line)}</p>`).join("") : `<p class="muted">${esc(readiness(s).complete ? "Belum ada butir kekuatan yang menonjol." : emptyStrengths(s))}</p>`}</div>
       <div class="card gold"><h3 style="margin-top:0">Butir prioritas dan pertanyaan pemandu</h3>
-        ${g.discuss.length ? g.discuss.map((d) => `<p><b>${esc(d.text)}</b> <span class="small muted">(diri ${d.self}, PS ${d.avg})</span></p><ul>${d.prompts.map((p) => `<li class="small">${esc(p)}</li>`).join("")}</ul>`).join("") : '<p class="muted">Tidak ada perbedaan besar.</p>'}</div>
+        ${g.discuss.length ? g.discuss.map((d) => `<p><b>${esc(d.text)}</b> <span class="small muted">(diri ${d.self}, PS ${d.avg})</span></p><ul>${d.prompts.map((p) => `<li class="small">${esc(p)}</li>`).join("")}</ul>`).join("") : `<p class="muted">${esc(readiness(s).complete ? "Tidak ada perbedaan besar." : emptyPriorities(s))}</p>`}</div>
     </div>
     <div class="card"><h2 style="margin-top:0">4. Skrip penutup</h2><div class="script">${esc(g.closing)}</div></div>
     <div class="card"><h2 style="margin-top:0">5. Yang sebaiknya dihindari</h2>
