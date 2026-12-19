@@ -2,15 +2,19 @@
 
 Aplikasi web untuk konsultan family business, pemegang saham keluarga, dan dewan komisaris.
 
-**Coba aplikasinya:** https://claude.ai/artifact/VVqKqaSzNyaRYcc7wmvuvE
+**Coba aplikasinya:** https://final-project2026.vercel.app (cadangan: https://claude.ai/artifact/VVqKqaSzNyaRYcc7wmvuvE)
+
+**Panduan penggunaan (PDF):** [docs/Panduan-Penggunaan.pdf](docs/Panduan-Penggunaan.pdf)
 
 ## Dokumen tugas
+- [Panduan Penggunaan (PDF, 29 halaman, dengan diagram alur dan tangkapan layar)](docs/Panduan-Penggunaan.pdf)
 - [Langkah 1: Tulis Masalahmu](docs/langkah-1-tulis-masalah.md)
 - [5 alternatif solusi, tabel perbandingan, dan alasan memilih 2+4](docs/alternatif-solusi.md)
 
 ## Struktur kode
 - `public/`: tampilan web (HTML, CSS, JS, pembuat PDF)
 - `api/main.js` dan `lib/`: fungsi server untuk Vercel (login, penyimpanan, ringkasan)
+- `docs/panduan-sumber/`: sumber HTML, diagram, dan tangkapan layar panduan PDF
 - `artifact/`: versi yang berjalan sebagai artifact Claude (build: `node artifact/build.mjs`, hasil di `artifact/dist/index.html`)
 
 ## Akun demo (kata sandi semua akun: Komisaris2026)

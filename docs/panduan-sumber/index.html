@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Penggunaan Ruang Evaluasi Komisaris</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+  @page :first { margin: 0; }
+  :root { --green: #1f4d3f; --gold: #a87a1e; --cream: #faf6ee; --goldbg: #f7ecd6; --red: #a33a2f; }
+  * { box-sizing: border-box; }
+  body { font-family: "Liberation Sans", "DejaVu Sans", Arial, sans-serif; font-size: 10.6pt; line-height: 1.5; color: #1d1d1d; margin: 0; }
+  h1, h2, h3 { font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif; color: var(--green); line-height: 1.2; }
+  h1 { font-size: 22pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2px solid var(--gold); break-before: page; }
+  h2 { font-size: 14.5pt; margin: 6mm 0 2mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 0 0 2.6mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code, .k { font-family: "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 9.6pt; background: #f1ece1; padding: 0 1.2mm; border-radius: 2px; }
+  .btn { display: inline-block; font-weight: bold; color: var(--green); background: #e6efe9; border: 1px solid #b8cfc3; border-radius: 3px; padding: 0 1.4mm; font-size: 9.6pt; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; break-inside: avoid; }
+  th { background: var(--green); color: #fff; text-align: left; padding: 1.8mm 2.2mm; font-weight: bold; }
+  td { border-bottom: 1px solid #e2dccd; padding: 1.6mm 2.2mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #fbf9f4; }
+  figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+  figure img { border: 1px solid #d9d2c2; border-radius: 4px; }
+  figcaption { font-size: 9pt; color: #555; margin-top: 1.6mm; font-style: italic; }
+  .w70 img { width: 72%; } .w60 img { width: 62%; } .w85 img { width: 86%; }
+  .pair { display: flex; gap: 4mm; } .pair figure { flex: 1; margin-top: 2mm; } .pair img { width: 100%; }
+  .diagram { border: 1px solid #d9d2c2; border-radius: 6px; padding: 3mm; background: #fff; break-inside: avoid; margin: 3mm 0 3mm; }
+  .diagram .title { font-family: "Liberation Serif", serif; font-weight: bold; color: var(--green); font-size: 11.5pt; margin-bottom: 2mm; }
+  .desc { background: var(--cream); border-left: 3px solid var(--gold); padding: 2.6mm 3.6mm; margin: 0 0 5mm; break-inside: avoid; font-size: 10pt; }
+  .desc b.h { display: block; color: var(--gold); margin-bottom: 1mm; }
+  .note { background: #e6efe9; border-left: 3px solid var(--green); padding: 2.4mm 3.4mm; margin: 2mm 0 4mm; font-size: 10pt; break-inside: avoid; }
+  .warn { background: #fbe9e6; border-left: 3px solid var(--red); padding: 2.4mm 3.4mm; margin: 2mm 0 4mm; font-size: 10pt; break-inside: avoid; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0.2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--green); color: #fff; font-weight: bold; font-size: 9pt; text-align: center; line-height: 6mm; }
+  .pb { break-before: page; }
+  table.brk { break-inside: auto; } table.brk tr { break-inside: avoid; }
+  .keep { break-inside: avoid; }
+
+  /* Sampul */
+  .cover { height: 297mm; width: 210mm; background: var(--green); color: #fff; padding: 34mm 22mm 20mm; position: relative; }
+  .cover .mark { width: 22mm; height: 22mm; border-radius: 5mm; background: #f3e9d2; display: flex; align-items: center; justify-content: center; margin-bottom: 14mm; }
+  .cover h1 { color: #fff; border: 0; font-size: 32pt; margin: 0 0 6mm; break-before: auto; }
+  .cover .sub { font-size: 14pt; color: #f3e9d2; margin-bottom: 18mm; max-width: 150mm; }
+  .cover .meta { font-size: 11pt; line-height: 1.8; border-top: 1px solid rgba(255,255,255,.35); padding-top: 6mm; max-width: 150mm; }
+  .cover .meta b { color: #f3e9d2; }
+  .cover .foot { position: absolute; bottom: 20mm; left: 22mm; right: 22mm; font-size: 9pt; color: #cfe0d8; }
+
+  .toc { list-style: none; padding: 0; columns: 1; }
+  .toc li { padding: 1.6mm 0; border-bottom: 1px dotted #cfc6b2; font-size: 11pt; }
+  .toc li span { color: var(--gold); font-weight: bold; display: inline-block; width: 9mm; }
+  .toc li.sub { padding-left: 9mm; font-size: 10pt; border-bottom: 0; padding-top: .4mm; padding-bottom: .4mm; color: #444; }
+  .tag { display: inline-block; padding: 0 1.6mm; border-radius: 6px; font-weight: bold; font-size: 9.4pt; }
+  .tg { background: #e6efe9; color: var(--green); } .ty { background: var(--goldbg); color: #7a5712; }
+</style>
+</head>
+<body>
+
+<!-- SAMPUL -->
+<section class="cover">
+  <div class="mark"><svg width="56" height="56" viewBox="0 0 32 32"><path d="M8 17l5 5 11-12" stroke="#1f4d3f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1>Panduan Penggunaan<br>Ruang Evaluasi Komisaris</h1>
+  <div class="sub">Aplikasi web evaluasi tahunan dewan komisaris untuk konsultan, pemegang saham keluarga, dan komisaris</div>
+  <div class="meta">
+    <div><b>Alamat aplikasi:</b> https://final-project2026.vercel.app</div>
+    <div><b>Kata sandi akun demo:</b> Komisaris2026</div>
+    <div><b>Versi panduan:</b> Desember 2026</div>
+    <div><b>Isi:</b> pengantar, peran dan akun, cara masuk, langkah per peran, fitur konsultan, ekspor PDF, tanya jawab, serta 7 diagram alur beserta deskripsinya</div>
+  </div>
+  <div class="foot">Prototipe tugas akhir kelas Claude. Seluruh data di aplikasi adalah data fiktif. Isi pertanyaan, aturan rekomendasi, dan panduan sesi perlu ditinjau oleh praktisi tata kelola perusahaan sebelum dipakai untuk klien nyata.</div>
+</section>
+
+<!-- DAFTAR ISI -->
+<h1>Daftar isi</h1>
+<ul class="toc">
+  <li><span>1</span>Pengantar</li>
+  <li class="sub">Diagram 1. Alur umum proses evaluasi</li>
+  <li><span>2</span>Peran dan akun demo</li>
+  <li><span>3</span>Cara masuk dan keluar</li>
+  <li class="sub">Diagram 2. Alur masuk aplikasi</li>
+  <li><span>4</span>Panduan untuk komisaris</li>
+  <li class="sub">Diagram 3. Alur penilaian diri komisaris</li>
+  <li><span>5</span>Panduan untuk pemegang saham</li>
+  <li class="sub">Diagram 4. Alur pemegang saham</li>
+  <li><span>6</span>Panduan untuk konsultan</li>
+  <li class="sub">Diagram 5. Alur kerja konsultan</li>
+  <li class="sub">Diagram 6. Aturan penyusunan rekomendasi</li>
+  <li><span>7</span>Ekspor laporan PDF</li>
+  <li class="sub">Diagram 7. Alur pembuatan laporan PDF</li>
+  <li><span>8</span>Tanya jawab dan pemecahan masalah</li>
+  <li><span>A</span>Lampiran: daftar pernyataan evaluasi</li>
+</ul>
+<div class="note"><b>Cara memakai panduan ini.</b> Bacalah Bab 1 sampai 3 untuk memahami gambaran umum, lalu langsung ke bab sesuai peran Anda: komisaris (Bab 4), pemegang saham (Bab 5), atau konsultan (Bab 6). Tulisan seperti <span class="btn">Masuk</span> menunjukkan tombol atau tautan yang diklik di aplikasi.</div>
+
+<!-- 1. PENGANTAR -->
+<h1>1. Pengantar</h1>
+<h2>1.1 Apa itu Ruang Evaluasi Komisaris</h2>
+<p>Ruang Evaluasi Komisaris adalah aplikasi web untuk membantu perusahaan keluarga melakukan evaluasi tahunan dewan komisaris secara tertib dan saling menghormati. Aplikasi ini mempertemukan tiga pihak: <b>komisaris</b> yang dinilai, <b>pemegang saham keluarga</b> yang memberi penilaian, dan <b>konsultan</b> yang memfasilitasi seluruh proses.</p>
+<p>Evaluasi dilakukan dua arah. Komisaris lebih dulu menilai dirinya sendiri, kemudian pemegang saham menjawab pertanyaan yang sama tentang komisaris tersebut. Aplikasi lalu membandingkan kedua sisi, menyusun rekomendasi untuk tiap butir, dan menghasilkan panduan sesi tatap muka serta laporan PDF.</p>
+
+<h2>1.2 Prinsip utama</h2>
+<ul>
+  <li><b>Berurutan.</b> Pemegang saham baru bisa menilai seorang komisaris setelah menyelesaikan modul persiapan <i>dan</i> setelah komisaris itu mengirim penilaian dirinya.</li>
+  <li><b>Wajib lengkap.</b> Setiap pernyataan harus diberi nilai dan penjelasan singkat (minimal 5 karakter) sebelum penilaian bisa dikirim.</li>
+  <li><b>Final setelah dikirim.</b> Penilaian yang sudah dikirim terkunci dan tidak dapat diubah lagi. Sebelum dikirim, jawaban bisa disimpan sebagai draf.</li>
+  <li><b>Kerahasiaan.</b> Hanya konsultan yang melihat nama penilai. Ringkasan untuk komisaris dan pemegang saham menyamarkan nama menjadi "Pemegang saham A, B, C".</li>
+  <li><b>Dibagikan oleh konsultan.</b> Ringkasan baru terlihat oleh peserta setelah konsultan menekan tombol bagikan.</li>
+</ul>
+
+<h2>1.3 Gambaran alur</h2>
+<div class="diagram">
+  <div class="title">Diagram 1. Alur umum proses evaluasi</div>
+  <div id="d1"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 1</b>
+Diagram ini dibagi menjadi tiga lajur, satu untuk setiap peran. Proses dimulai di kolom kiri secara bersamaan: komisaris mengisi penilaian diri, pemegang saham menyelesaikan modul persiapan, dan konsultan memantau kemajuan dari dasbor. Panah "membuka" menunjukkan bahwa penilaian diri yang sudah terkirim menjadi syarat bagi pemegang saham untuk menilai komisaris tersebut, bersama dengan modul persiapan yang sudah selesai. Setelah penilaian pemegang saham masuk, konsultan meninjau ringkasan perbandingan lalu membagikannya. Sejak saat itu komisaris dapat melihat ringkasan tentang dirinya, dan pemegang saham dapat melihat ringkasan kedua komisaris tanpa nama penilai. Konsultan menyiapkan panduan sesi dan mengunduh laporan PDF. Semua lajur bertemu di akhir pada sesi tatap muka bersama.</div>
+
+<div class="note"><b>Catatan prototipe.</b> Aplikasi ini adalah prototipe tugas kelas dengan akun demo bersama dan data fiktif. Karena semua orang memakai akun demo yang sama, data yang Anda lihat bisa saja sudah diubah oleh pengguna lain (misalnya diisi data contoh atau dikosongkan).</div>
+
+<!-- 2. PERAN -->
+<h1>2. Peran dan akun demo</h1>
+<p>Aplikasi memiliki tiga peran dengan enam akun demo. Semua akun memakai kata sandi yang sama, yaitu <code>Komisaris2026</code>.</p>
+<table>
+  <tr><th style="width:20%">Nama pengguna</th><th style="width:34%">Nama dan peran</th><th>Tugas utama di aplikasi</th></tr>
+  <tr><td><code>konsultan</code></td><td>Konsultan Pendamping<br><i>Konsultan / Fasilitator</i></td><td>Memantau kemajuan, membuka ringkasan, membagikan atau menarik ringkasan, membuka panduan sesi, mengunduh PDF, mengisi data contoh, dan mengosongkan data.</td></tr>
+  <tr><td><code>hendra</code></td><td>Bapak Hendra Wijaya<br><i>Komisaris Independen</i></td><td>Mengisi penilaian diri (8 pernyataan umum + 2 pernyataan khusus komisaris independen + 2 pertanyaan terbuka).</td></tr>
+  <tr><td><code>ratna</code></td><td>Ibu Ratna Santoso<br><i>Komisaris dari Keluarga</i></td><td>Mengisi penilaian diri (8 pernyataan umum + 2 pernyataan khusus komisaris dari keluarga + 2 pertanyaan terbuka).</td></tr>
+  <tr><td><code>andi</code></td><td>Andi Santoso<br><i>Pemegang Saham</i></td><td rowspan="3">Menyelesaikan modul persiapan, lalu menilai kedua komisaris dengan pertanyaan yang sama. Boleh memilih "Belum tahu" bila tidak punya cukup informasi.</td></tr>
+  <tr><td><code>bunga</code></td><td>Bunga Santoso<br><i>Pemegang Saham</i></td></tr>
+  <tr><td><code>citra</code></td><td>Citra Santoso<br><i>Pemegang Saham</i></td></tr>
+</table>
+
+<h2>2.1 Siapa melihat apa</h2>
+<table>
+  <tr><th style="width:22%">Peran</th><th style="width:39%">Sebelum ringkasan dibagikan</th><th>Setelah ringkasan dibagikan</th></tr>
+  <tr><td><b>Konsultan</b></td><td>Semua jawaban lengkap dengan nama penilai, tabel kemajuan, ringkasan, dan panduan sesi.</td><td>Sama seperti sebelumnya.</td></tr>
+  <tr><td><b>Komisaris</b></td><td>Hanya penilaian dirinya sendiri dan jumlah pemegang saham yang sudah mengirim.</td><td>Ringkasan tentang dirinya saja, dengan nama pemegang saham disamarkan.</td></tr>
+  <tr><td><b>Pemegang saham</b></td><td>Hanya jawabannya sendiri.</td><td>Ringkasan kedua komisaris, dengan nama penilai disamarkan.</td></tr>
+</table>
+
+<h2>2.2 Status yang muncul di aplikasi</h2>
+<table>
+  <tr><th style="width:24%">Label</th><th>Arti</th></tr>
+  <tr><td><span class="tag ty">Belum mulai</span></td><td>Penilaian belum pernah disimpan.</td></tr>
+  <tr><td><span class="tag ty">Draf</span></td><td>Penilaian sudah disimpan sebagai draf, tetapi belum dikirim. Masih bisa diubah.</td></tr>
+  <tr><td><span class="tag tg">Terkirim</span></td><td>Penilaian sudah dikirim dan terkunci.</td></tr>
+  <tr><td><span class="tag tg">Selesai</span> / <span class="tag ty">Belum</span></td><td>Status modul persiapan pemegang saham.</td></tr>
+</table>
+
+<!-- 3. MASUK -->
+<h1>3. Cara masuk dan keluar</h1>
+<h2>3.1 Langkah masuk</h2>
+<ol class="steps">
+  <li>Buka <b>https://final-project2026.vercel.app</b> di peramban (Chrome, Edge, Firefox, atau Safari).</li>
+  <li>Isi <b>Nama pengguna</b> dan <b>Kata sandi</b>. Cara cepat: di kotak "Akun demo untuk tugas kelas", klik <span class="btn">Pakai</span> di samping akun yang diinginkan. Nama pengguna dan kata sandi akan terisi otomatis.</li>
+  <li>Klik <span class="btn">Masuk</span>. Aplikasi langsung membuka beranda sesuai peran akun.</li>
+</ol>
+<div class="pair">
+  <figure><img src="img/01-login.png"><figcaption>Gambar 1. Halaman masuk dengan daftar akun demo</figcaption></figure>
+  <figure><img src="img/02-login-pakai.png"><figcaption>Gambar 2. Setelah klik "Pakai", data masuk terisi otomatis</figcaption></figure>
+</div>
+
+<h2>3.2 Keluar dan masa berlaku sesi</h2>
+<p>Nama dan peran akun yang sedang aktif tampil di pojok kanan atas. Klik <span class="btn">Keluar</span> untuk mengakhiri sesi, misalnya sebelum berganti ke akun lain. Sesi masuk berlaku <b>8 jam</b>. Setelah itu aplikasi menampilkan "Sesi berakhir. Silakan masuk kembali." dan kembali ke halaman masuk.</p>
+<div class="note"><b>Tips berganti peran saat presentasi.</b> Untuk memperagakan beberapa peran sekaligus, buka satu jendela biasa dan satu jendela penyamaran (incognito), atau gunakan dua peramban berbeda. Dengan begitu dua akun bisa aktif bersamaan.</div>
+
+<div class="diagram">
+  <div class="title">Diagram 2. Alur masuk aplikasi</div>
+  <div id="d2"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 2</b>
+Pengguna membuka alamat aplikasi, mengisi nama pengguna dan kata sandi (atau memakai tombol "Pakai"), lalu menekan Masuk. Server memeriksa data tersebut. Bila salah, muncul pesan "Nama pengguna atau kata sandi belum tepat." dan pengguna kembali ke langkah pengisian. Bila benar, aplikasi membaca peran akun dan mengarahkan ke salah satu dari tiga halaman awal: dasbor konsultan untuk akun <code>konsultan</code>, beranda komisaris untuk <code>hendra</code> dan <code>ratna</code>, atau beranda pemegang saham untuk <code>andi</code>, <code>bunga</code>, dan <code>citra</code>.</div>
+
+<!-- 4. KOMISARIS -->
+<h1>4. Panduan untuk komisaris</h1>
+<p>Bab ini untuk akun <code>hendra</code> (Komisaris Independen) dan <code>ratna</code> (Komisaris dari Keluarga). Komisaris adalah pihak pertama yang bekerja dalam proses evaluasi.</p>
+<h2>4.1 Beranda komisaris</h2>
+<p>Beranda menampilkan sambutan, penjelasan tujuan evaluasi, dan tiga langkah:</p>
+<ol>
+  <li><b>Penilaian diri</b> beserta statusnya (Belum mulai, Draf, atau Terkirim).</li>
+  <li><b>Pandangan pemegang saham</b>, berisi jumlah pemegang saham yang sudah mengirim penilaian.</li>
+  <li><b>Ringkasan perbandingan</b>, yang baru bisa dibuka setelah konsultan membagikannya.</li>
+</ol>
+<figure class="w70"><img src="img/03-beranda-komisaris.png"><figcaption>Gambar 3. Beranda komisaris (contoh: Bapak Hendra Wijaya)</figcaption></figure>
+
+<h2>4.2 Mengisi penilaian diri</h2>
+<ol class="steps">
+  <li>Di beranda, klik <span class="btn">Mulai penilaian diri</span> (atau <span class="btn">Lanjutkan mengisi</span> bila sudah ada draf).</li>
+  <li>Untuk setiap pernyataan, pilih nilai pada skala <b>1 Belum terlihat, 2 Kadang-kadang, 3 Cukup, 4 Baik, 5 Sangat baik</b>.</li>
+  <li>Tulis contoh atau penjelasan singkat di kotak di bawah setiap pernyataan.</li>
+  <li>Jawab dua pertanyaan terbuka di bagian bawah: kontribusi paling bernilai selama setahun terakhir, dan satu hal yang ingin ditingkatkan tahun depan.</li>
+  <li>Klik <span class="btn">Simpan draf</span> kapan saja untuk menyimpan sementara. Muncul tulisan "Draf tersimpan pukul ...".</li>
+  <li>Bila sudah lengkap, klik <span class="btn">Kirim penilaian</span>, lalu pilih <span class="btn">Kirim</span> pada kotak konfirmasi.</li>
+</ol>
+<figure class="w70"><img src="img/04-form-diri.png"><figcaption>Gambar 4. Formulir penilaian diri komisaris</figcaption></figure>
+<p>Penilaian diri berisi <b>10 pernyataan</b>: 8 pernyataan umum yang sama untuk semua komisaris, ditambah 2 pernyataan khusus sesuai jenis komisaris (independensi untuk komisaris independen; pemisahan kepentingan keluarga untuk komisaris dari keluarga). Perkiraan waktu pengisian 20 sampai 30 menit. Daftar lengkap ada di Lampiran.</p>
+<div class="warn"><b>Penting.</b> Setelah dikirim, penilaian tidak dapat diubah lagi. Bila ada butir yang belum lengkap, aplikasi menampilkan "Masih ada pertanyaan yang belum lengkap (nilai dan penjelasan singkat)." dan menandai butir tersebut dengan bingkai merah.</div>
+
+<h2>4.3 Setelah mengirim</h2>
+<p>Penilaian yang terkirim membuka akses pemegang saham untuk menilai komisaris tersebut. Di beranda, langkah 1 bertanda selesai dan tombolnya berubah menjadi <span class="btn">Lihat jawaban</span>. Setelah konsultan membagikan ringkasan, tombol <span class="btn">Lihat ringkasan</span> muncul di langkah 3. Komisaris hanya melihat ringkasan tentang dirinya sendiri, dan nama pemegang saham disamarkan. Dari halaman ringkasan, komisaris juga dapat mengunduh laporan PDF.</p>
+<figure class="w60"><img src="img/20-beranda-komisaris-selesai.png"><figcaption>Gambar 5. Beranda komisaris setelah penilaian terkirim dan ringkasan dibagikan</figcaption></figure>
+
+<div class="diagram">
+  <div class="title">Diagram 3. Alur penilaian diri komisaris</div>
+  <div id="d3"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 3</b>
+Komisaris masuk, lalu membuka formulir penilaian diri dari beranda. Ia mengisi nilai dan penjelasan untuk 10 pernyataan serta 2 pertanyaan terbuka. Bila belum selesai, komisaris dapat menyimpan draf dan melanjutkannya nanti (garis putus-putus kembali ke langkah pengisian). Bila sudah selesai, komisaris menekan Kirim penilaian dan mengonfirmasi. Aplikasi memeriksa kelengkapan. Bila ada butir yang kosong atau penjelasannya terlalu pendek, butir tersebut ditandai merah dan komisaris kembali melengkapinya. Bila lengkap, penilaian terkunci dan pemegang saham dapat mulai menilai. Komisaris kemudian menunggu konsultan membagikan ringkasan, lalu membuka ringkasan tentang dirinya.</div>
+
+<!-- 5. PEMEGANG SAHAM -->
+<h1>5. Panduan untuk pemegang saham</h1>
+<p>Bab ini untuk akun <code>andi</code>, <code>bunga</code>, dan <code>citra</code>. Pemegang saham menilai kedua komisaris setelah menyelesaikan modul persiapan.</p>
+<h2>5.1 Beranda pemegang saham</h2>
+<p>Beranda menampilkan empat langkah berurutan: (1) Modul persiapan, (2) Evaluasi Bapak Hendra Wijaya, (3) Evaluasi Ibu Ratna Santoso, dan (4) Ringkasan dan sesi tatap muka. Tombol evaluasi bertuliskan <b>Belum dibuka</b> (abu-abu) bila syaratnya belum terpenuhi, disertai alasannya, misalnya "Selesaikan modul persiapan terlebih dahulu." atau "Menunggu Pak Hendra mengirim penilaian diri terlebih dahulu."</p>
+<div class="pair">
+  <figure><img src="img/05-beranda-ps-terkunci.png"><figcaption>Gambar 6. Beranda sebelum modul persiapan selesai</figcaption></figure>
+  <figure><img src="img/21-beranda-ps-terbuka.png"><figcaption>Gambar 7. Modul selesai dan satu komisaris sudah mengirim penilaian diri</figcaption></figure>
+</div>
+
+<h2>5.2 Menyelesaikan modul persiapan</h2>
+<ol class="steps">
+  <li>Klik <span class="btn">Mulai belajar</span> pada langkah 1.</li>
+  <li>Baca tujuh bagian modul: mengapa evaluasi penting, peran dewan komisaris, perbedaan komisaris independen dan komisaris dari keluarga, hal yang pantas dan tidak pantas dinilai, cara memberi penilaian yang adil, contoh kalimat sopan, dan latihan singkat.</li>
+  <li>Kerjakan latihan singkat (3 soal). Umpan balik langsung muncul setelah memilih jawaban.</li>
+  <li>Di bagian bawah, centang pernyataan "Saya sudah membaca modul ini ..." lalu klik <span class="btn">Tandai selesai dan lanjut ke evaluasi</span>.</li>
+</ol>
+<div class="pair">
+  <figure><img src="img/06-modul-persiapan.png"><figcaption>Gambar 8. Halaman modul persiapan</figcaption></figure>
+  <figure><img src="img/07-modul-selesai.png"><figcaption>Gambar 9. Kotak centang dan tombol penyelesaian modul</figcaption></figure>
+</div>
+
+<h2>5.3 Menilai komisaris</h2>
+<ol class="steps">
+  <li>Di beranda, klik <span class="btn">Mulai evaluasi</span> pada komisaris yang sudah terbuka.</li>
+  <li>Baca kotak "Pengingat sebelum menilai": nilai perilaku terkait peran, bukan pribadi; tulis contoh konkret dengan bahasa sopan.</li>
+  <li>Untuk setiap pernyataan, pilih nilai 1 sampai 5. Bila Anda belum punya cukup informasi, pilih <b>Belum tahu</b> dan jelaskan singkat alasannya. Jawaban "Belum tahu" tidak dihitung dalam rata-rata.</li>
+  <li>Isi kotak "Contoh yang Anda lihat langsung, atau harapan Anda", lalu jawab dua pertanyaan terbuka.</li>
+  <li>Klik <span class="btn">Simpan draf</span> bila ingin melanjutkan nanti, atau <span class="btn">Kirim penilaian</span> lalu <span class="btn">Kirim</span> bila sudah lengkap.</li>
+  <li>Ulangi untuk komisaris berikutnya.</li>
+</ol>
+<div class="pair">
+  <figure><img src="img/22-form-ps.png"><figcaption>Gambar 10. Formulir pemegang saham dengan pilihan "Belum tahu"</figcaption></figure>
+  <figure><img src="img/23-bar-kirim.png"><figcaption>Gambar 11. Butir yang belum lengkap ditandai merah saat dikirim</figcaption></figure>
+</div>
+<p>Tautan "Buka lagi contoh kalimat sopan" di kotak pengingat membuka kembali modul persiapan bila Anda perlu contoh kalimat.</p>
+
+<h2>5.4 Melihat ringkasan</h2>
+<p>Setelah konsultan membagikan ringkasan, langkah 4 di beranda menampilkan tombol <span class="btn">Lihat ringkasan</span>. Pemegang saham dapat melihat ringkasan kedua komisaris (pilih lewat tab nama komisaris) dengan nama penilai disamarkan, lalu mengunduh laporan PDF.</p>
+<div class="pair">
+  <figure><img src="img/08-beranda-ps-selesai.png"><figcaption>Gambar 12. Beranda setelah semua langkah selesai</figcaption></figure>
+  <figure><img src="img/09-ringkasan-ps.png"><figcaption>Gambar 13. Ringkasan yang dilihat pemegang saham</figcaption></figure>
+</div>
+
+<div class="diagram">
+  <div class="title">Diagram 4. Alur pemegang saham</div>
+  <div id="d4"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 4</b>
+Pemegang saham masuk lalu membaca modul persiapan dan menandainya selesai. Untuk setiap komisaris, aplikasi memeriksa apakah komisaris tersebut sudah mengirim penilaian diri. Bila belum, tombol evaluasi bertuliskan "Belum dibuka" dan pemegang saham perlu menunggu, lalu memeriksa lagi nanti (garis putus-putus). Bila sudah, pemegang saham membuka formulir, mengisi nilai 1 sampai 5 atau "Belum tahu" beserta contoh atau harapan, lalu mengirimnya. Setelah itu aplikasi melihat apakah masih ada komisaris yang belum dinilai. Bila ada, alur kembali ke pemeriksaan untuk komisaris berikutnya. Bila semua sudah dinilai, pemegang saham menunggu konsultan membagikan ringkasan, kemudian dapat melihat ringkasan kedua komisaris dan mengunduh PDF.</div>
+
+<!-- 6. KONSULTAN -->
+<h1>6. Panduan untuk konsultan</h1>
+<p>Bab ini untuk akun <code>konsultan</code>. Konsultan berperan sebagai fasilitator: memantau, meninjau hasil, membagikan ringkasan, dan memandu sesi tatap muka. Konsultan tidak mengisi penilaian.</p>
+
+<h2>6.1 Dasbor konsultan</h2>
+<p>Dasbor terdiri dari tabel <b>Kemajuan pengisian</b> dan tiga kartu tindakan.</p>
+<ul>
+  <li><b>Kemajuan pengisian.</b> Baris pertama menunjukkan status modul persiapan tiap pemegang saham. Baris berikutnya menunjukkan, untuk tiap komisaris, status penilaian diri dan status penilaian dari Andi, Bunga, dan Citra.</li>
+  <li><b>Ringkasan perbandingan.</b> Tombol <span class="btn">Buka ringkasan</span>, status berbagi, dan tombol <span class="btn">Bagikan ringkasan ke peserta</span> / <span class="btn">Tarik kembali ringkasan</span>.</li>
+  <li><b>Panduan sesi tatap muka.</b> Tombol <span class="btn">Buka panduan</span> dan <span class="btn">Lihat modul persiapan</span>.</li>
+  <li><b>Data demo.</b> Tombol <span class="btn">Isi data contoh</span> dan <span class="btn">Kosongkan data</span>, serta keterangan lokasi penyimpanan dan tautan <b>Detail</b>.</li>
+</ul>
+<div class="pair">
+  <figure><img src="img/10-dasbor-kosong.png"><figcaption>Gambar 14. Dasbor saat data masih kosong</figcaption></figure>
+  <figure><img src="img/12-dasbor-terisi.png"><figcaption>Gambar 15. Dasbor setelah semua peserta mengirim</figcaption></figure>
+</div>
+
+<h2>6.2 Mengisi data contoh</h2>
+<p>Untuk presentasi, konsultan dapat mengisi seluruh jawaban dengan data fiktif yang sudah terkirim. Klik <span class="btn">Isi data contoh</span>, lalu <span class="btn">Isi data contoh</span> lagi pada kotak konfirmasi. Semua jawaban diganti dengan data contoh, dan modul persiapan ketiga pemegang saham ditandai selesai. Status berbagi tidak berubah.</p>
+<figure class="w60"><img src="img/11-konfirmasi-seed.png"><figcaption>Gambar 16. Konfirmasi pengisian data contoh</figcaption></figure>
+
+<h2>6.3 Membaca ringkasan perbandingan</h2>
+<p>Klik <span class="btn">Buka ringkasan</span>. Pilih komisaris melalui tab di bagian atas. Halaman ringkasan berisi:</p>
+<ul>
+  <li><b>Angka utama:</b> rata-rata penilaian diri, rata-rata pemegang saham, dan jumlah pemegang saham yang sudah mengirim.</li>
+  <li><b>Kekuatan untuk diapresiasi</b> dan <b>Prioritas pembahasan</b>, masing-masing paling banyak tiga butir.</li>
+  <li><b>Per pertanyaan:</b> bilah perbandingan (bulatan emas = penilaian diri, kotak hijau = rata-rata pemegang saham), label rekomendasi, saran tindakan, dan tautan "Lihat penjelasan" untuk membaca catatan tiap penilai. Konsultan melihat nama asli penilai.</li>
+  <li><b>Jawaban terbuka</b> dari komisaris dan semua pemegang saham.</li>
+  <li><b>Cara rekomendasi disusun</b>, yaitu penjelasan aturan pada Diagram 6.</li>
+</ul>
+<div class="pair">
+  <figure><img src="img/14-ringkasan-atas.png"><figcaption>Gambar 17. Bagian atas ringkasan perbandingan</figcaption></figure>
+  <figure><img src="img/15-ringkasan-butir.png"><figcaption>Gambar 18. Perbandingan per pertanyaan dengan label rekomendasi</figcaption></figure>
+</div>
+<p>Bila data belum lengkap, muncul peringatan merah, misalnya "Data belum lengkap: penilaian diri belum dikirim." Butir tanpa pasangan nilai diberi label "Data belum lengkap".</p>
+
+<div class="diagram">
+  <div class="title">Diagram 6. Aturan penyusunan rekomendasi</div>
+  <div id="d6"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 6</b>
+Untuk setiap pernyataan, aplikasi menghitung <b>selisih = nilai diri dikurangi rata-rata pemegang saham</b>. Pemeriksaan dilakukan dari atas ke bawah dan berhenti di jawaban "Ya" pertama. Selisih 1 poin atau lebih berarti komisaris menilai dirinya lebih tinggi (<i>Persepsi berbeda</i>). Selisih −1 atau kurang berarti pemegang saham menilai lebih tinggi (<i>Kontribusi belum disadari</i>). Bila selisihnya kecil, keduanya bernilai 4 ke atas menjadi <i>Kekuatan</i>, keduanya di bawah 3,5 menjadi <i>Area pengembangan bersama</i>, dan sisanya <i>Selaras</i>. Secara terpisah, bila jarak nilai tertinggi dan terendah antar pemegang saham 2 poin atau lebih, butir tersebut mendapat label tambahan <i>Pemegang saham belum satu suara</i>. Butir berlabel Kekuatan atau Kontribusi belum disadari dapat masuk daftar kekuatan; butir berlabel Persepsi berbeda, Area pengembangan bersama, atau Belum satu suara dapat masuk daftar prioritas pembahasan.</div>
+
+<table>
+  <tr><th style="width:30%">Label rekomendasi</th><th>Saran yang ditampilkan aplikasi</th></tr>
+  <tr><td><span class="tag tg">Kekuatan</span></td><td>Sampaikan apresiasi dengan contoh konkret di awal sesi.</td></tr>
+  <tr><td><span class="tag ty">Area pengembangan bersama</span></td><td>Kedua sisi sepakat masih bisa ditingkatkan. Sepakati satu langkah konkret dan dukungan yang dibutuhkan.</td></tr>
+  <tr><td><span class="tag ty">Persepsi berbeda</span></td><td>Bahas dengan pertanyaan terbuka dan minta contoh dari kedua sisi, tanpa menyalahkan.</td></tr>
+  <tr><td><span class="tag tg">Kontribusi belum disadari</span></td><td>Sampaikan pengakuan dan ceritakan contoh yang dirasakan keluarga.</td></tr>
+  <tr><td><span class="tag tg">Selaras</span></td><td>Pandangan kedua sisi cukup dekat. Cukup dikonfirmasi singkat.</td></tr>
+  <tr><td><span class="tag ty">Pemegang saham belum satu suara</span></td><td>Samakan pandangan dulu dalam pertemuan internal pemegang saham sebelum sesi dengan komisaris.</td></tr>
+</table>
+
+<h2>6.4 Membagikan dan menarik ringkasan</h2>
+<ol class="steps">
+  <li>Di dasbor, klik <span class="btn">Bagikan ringkasan ke peserta</span>.</li>
+  <li>Baca konfirmasi: pemegang saham akan melihat ringkasan kedua komisaris tanpa nama penilai, dan setiap komisaris hanya melihat ringkasan dirinya. Klik <span class="btn">Bagikan</span>.</li>
+  <li>Status berubah menjadi "Sudah dibagikan ke peserta". Untuk menyembunyikan lagi, klik <span class="btn">Tarik kembali ringkasan</span> (tanpa konfirmasi).</li>
+</ol>
+<figure class="w60"><img src="img/13-dasbor-dibagikan.png"><figcaption>Gambar 19. Kartu ringkasan setelah dibagikan</figcaption></figure>
+
+<h2>6.5 Panduan sesi tatap muka</h2>
+<p>Klik <span class="btn">Buka panduan</span> di dasbor atau <span class="btn">Buka panduan sesi</span> di halaman ringkasan. Panduan disusun otomatis dari hasil evaluasi, dengan satu tab untuk setiap komisaris ("Sesi dengan Pak Hendra", "Sesi dengan Bu Ratna"). Isinya:</p>
+<ol>
+  <li>Persiapan sebelum sesi.</li>
+  <li>Skrip pembukaan dan aturan diskusi.</li>
+  <li>Urutan diskusi sekitar 70 menit: pembukaan (5 menit), apresiasi (10), refleksi komisaris (10), pembahasan perbedaan persepsi (25), kesepakatan pengembangan (15), dan penutup (5).</li>
+  <li>Kalimat apresiasi serta butir prioritas dengan pertanyaan pemandu.</li>
+  <li>Skrip penutup dan tabel "Yang sebaiknya dihindari".</li>
+  <li>Lembar kesepakatan pengembangan yang diisi bersama di akhir sesi.</li>
+</ol>
+<p>Di bagian bawah tersedia tombol <span class="btn">Unduh laporan PDF (termasuk panduan)</span> dan <span class="btn">Cetak halaman ini</span>.</p>
+<figure class="w70"><img src="img/17-panduan-sesi.png"><figcaption>Gambar 20. Halaman panduan sesi tatap muka</figcaption></figure>
+
+<h2>6.6 Informasi penyimpanan</h2>
+<p>Tautan <b>Detail</b> di kartu Data demo membuka halaman "Tentang penyimpanan dan keamanan data". Halaman ini menjelaskan lokasi penyimpanan (di produksi: Vercel Blob privat), siapa melihat apa, pengamanan (HTTPS, cookie sesi bertanda tangan selama 8 jam, kata sandi disimpan sebagai hash, PDF dibuat di peramban, tidak ada jawaban yang dikirim ke layanan AI), dan batasan prototipe.</p>
+<figure class="w60"><img src="img/18-penyimpanan.png"><figcaption>Gambar 21. Halaman penyimpanan dan keamanan data</figcaption></figure>
+
+<h2>6.7 Mengosongkan data</h2>
+<p>Gunakan fitur ini untuk memulai demo dari awal.</p>
+<ol class="steps">
+  <li>Di kartu Data demo pada dasbor, klik <span class="btn">Kosongkan data</span> (tombol merah).</li>
+  <li>Baca konfirmasi "Kosongkan semua data?", lalu klik <span class="btn">Kosongkan</span>. Pilih <span class="btn">Batal</span> bila ragu.</li>
+  <li>Dasbor kembali menampilkan semua status "Belum mulai" dan modul persiapan "Belum".</li>
+</ol>
+<div class="warn"><b>Tidak dapat dibatalkan.</b> Kosongkan data menghapus <b>semua jawaban</b> (termasuk draf), <b>status modul persiapan</b>, dan <b>status berbagi</b> (ringkasan otomatis ditarik). Karena akun demo dipakai bersama, tindakan ini juga menghapus data yang sedang dipakai orang lain.</div>
+<figure class="w60"><img src="img/19-konfirmasi-kosongkan.png"><figcaption>Gambar 22. Konfirmasi sebelum mengosongkan data</figcaption></figure>
+
+<div class="diagram">
+  <div class="title">Diagram 5. Alur kerja konsultan</div>
+  <div id="d5" style="width:84%;margin:0 auto"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 5</b>
+Konsultan masuk dan memantau tabel kemajuan di dasbor. Bila perlu data untuk demonstrasi, konsultan mengisi data contoh lebih dulu. Konsultan lalu membuka ringkasan dan meninjau rata-rata, kekuatan, prioritas, rekomendasi, serta jawaban terbuka. Bila data belum lengkap, konsultan mengingatkan peserta dan kembali memantau dasbor (garis putus-putus). Bila data sudah siap, konsultan membagikan ringkasan ke peserta (dapat ditarik kembali), membuka panduan sesi tatap muka untuk tiap komisaris, mengunduh laporan PDF yang juga memuat panduan, lalu memimpin sesi tatap muka. Setelah sesi, konsultan dapat mengosongkan data untuk mengulang demo dari awal, yang membawa alur kembali ke dasbor, atau mengakhiri proses.</div>
+
+<!-- 7. PDF -->
+<h1>7. Ekspor laporan PDF</h1>
+<p>Semua peran dapat mengunduh laporan PDF dari halaman <b>Ringkasan perbandingan</b>, asalkan ringkasan sudah dibagikan (konsultan selalu bisa). Konsultan juga dapat mengunduhnya dari halaman <b>Panduan sesi tatap muka</b>.</p>
+<h2>7.1 Langkah mengunduh</h2>
+<ol class="steps">
+  <li>Buka halaman Ringkasan (atau Panduan sesi untuk konsultan).</li>
+  <li>Gulir ke bawah dan klik <span class="btn">Unduh laporan PDF</span>. Muncul tulisan "Menyiapkan PDF...".</li>
+  <li>Tunggu beberapa detik. Berkas bernama <code>laporan-evaluasi-komisaris-TTTT-BB-HH.pdf</code> (tanggal hari itu) akan terunduh, dan muncul tulisan "PDF sudah diunduh."</li>
+</ol>
+<figure class="w60"><img src="img/16-tombol-pdf.png"><figcaption>Gambar 23. Tombol unduh laporan PDF di bagian bawah ringkasan</figcaption></figure>
+
+<h2>7.2 Isi laporan</h2>
+<table>
+  <tr><th style="width:32%">Bagian</th><th>Isi</th></tr>
+  <tr><td>Sampul</td><td>Judul, waktu pembuatan, nama dan peran pengunduh, catatan prototipe, dan cara membaca laporan.</td></tr>
+  <tr><td>Satu bagian per komisaris</td><td>Status pengisian dan rata-rata; tabel perbandingan per pertanyaan (Dimensi, Pernyataan, Diri, PS, Selisih, Rekomendasi); kekuatan; prioritas pembahasan; jawaban terbuka; catatan penjelasan per pertanyaan.</td></tr>
+  <tr><td>Panduan sesi (khusus konsultan)</td><td>Persiapan, skrip pembukaan, aturan diskusi, urutan diskusi, pertanyaan pemandu, dan skrip penutup untuk tiap komisaris.</td></tr>
+  <tr><td>Kaki halaman</td><td>"Rahasia - Ruang Evaluasi Komisaris - halaman X dari Y".</td></tr>
+</table>
+<p>Isi laporan mengikuti hak akses: komisaris hanya mendapat bagian tentang dirinya, pemegang saham mendapat kedua komisaris dengan nama penilai disamarkan, dan konsultan mendapat semuanya dengan nama asli serta panduan sesi.</p>
+
+<div class="diagram">
+  <div class="title">Diagram 7. Alur pembuatan laporan PDF</div>
+  <div id="d7"></div>
+</div>
+<div class="desc"><b class="h">Deskripsi Diagram 7</b>
+Setelah tombol unduh diklik, peramban memuat pustaka pembuat PDF (jsPDF) dari cdn.jsdelivr.net. Bila pustaka gagal dimuat, misalnya karena koneksi terputus atau jaringan kantor memblokir alamat tersebut, muncul pesan bahwa PDF gagal dibuat dan pengguna dapat mencoba lagi nanti. Bila berhasil, laporan disusun langsung di peramban pengguna tanpa dikirim ke server lain. Untuk akun konsultan, aplikasi menambahkan halaman panduan sesi untuk tiap komisaris. Terakhir, berkas PDF diunduh dengan nama berisi tanggal hari itu, dan aplikasi menampilkan "PDF sudah diunduh."</div>
+
+<!-- 8. FAQ -->
+<h1>8. Tanya jawab dan pemecahan masalah</h1>
+<table class="brk">
+  <tr><th style="width:36%">Masalah atau pertanyaan</th><th>Penyebab dan solusi</th></tr>
+  <tr><td>Muncul "Nama pengguna atau kata sandi belum tepat."</td><td>Periksa ejaan nama pengguna (huruf kecil semua, misalnya <code>hendra</code>) dan kata sandi <code>Komisaris2026</code> (huruf K besar). Cara paling aman: klik tombol <span class="btn">Pakai</span> di daftar akun demo.</td></tr>
+  <tr><td>Muncul "Sesi berakhir. Silakan masuk kembali."</td><td>Sesi berlaku 8 jam, atau cookie peramban terhapus. Masuk kembali. Draf yang sudah disimpan tidak hilang.</td></tr>
+  <tr><td>Tombol evaluasi pemegang saham bertuliskan "Belum dibuka".</td><td>Modul persiapan belum ditandai selesai, atau komisaris yang bersangkutan belum mengirim penilaian diri. Alasannya tertulis di bawah judul langkah. Selesaikan modul, atau tunggu komisaris mengirim.</td></tr>
+  <tr><td>Tombol "Tandai selesai dan lanjut ke evaluasi" tidak bisa diklik.</td><td>Kotak centang "Saya sudah membaca modul ini ..." belum dicentang.</td></tr>
+  <tr><td>Muncul "Masih ada pertanyaan yang belum lengkap (nilai dan penjelasan singkat)."</td><td>Ada butir tanpa nilai atau dengan penjelasan kurang dari 5 karakter, termasuk pertanyaan terbuka. Butir tersebut berbingkai merah. Lengkapi lalu kirim ulang.</td></tr>
+  <tr><td>Saya ingin mengubah jawaban yang sudah dikirim.</td><td>Tidak bisa. Penilaian yang sudah dikirim terkunci. Pada demo, konsultan dapat mengosongkan data lalu proses diulang dari awal.</td></tr>
+  <tr><td>Muncul "Ringkasan belum dibagikan oleh konsultan."</td><td>Komisaris dan pemegang saham hanya bisa membuka ringkasan setelah konsultan menekan <span class="btn">Bagikan ringkasan ke peserta</span>.</td></tr>
+  <tr><td>Ringkasan menampilkan "Data belum lengkap".</td><td>Penilaian diri belum dikirim atau belum ada pemegang saham yang mengirim. Rekomendasi baru muncul bila ada nilai diri dan minimal satu nilai pemegang saham (bukan "Belum tahu").</td></tr>
+  <tr><td>Nama pemegang saham tidak terlihat di ringkasan.</td><td>Disengaja. Komisaris dan pemegang saham melihat "Pemegang saham A, B, C". Hanya konsultan yang melihat nama asli.</td></tr>
+  <tr><td>Komisaris hanya melihat satu ringkasan.</td><td>Disengaja. Setiap komisaris hanya melihat ringkasan tentang dirinya sendiri.</td></tr>
+  <tr><td>Muncul "PDF gagal dibuat (pustaka PDF tidak dapat dimuat)."</td><td>Peramban tidak bisa mengakses cdn.jsdelivr.net. Periksa koneksi internet, coba jaringan lain, nonaktifkan sementara pemblokir iklan, lalu coba lagi. Sebagai alternatif, konsultan dapat memakai <span class="btn">Cetak halaman ini</span> di halaman panduan.</td></tr>
+  <tr><td>Data tiba-tiba berubah atau hilang.</td><td>Akun demo dipakai bersama, sehingga orang lain mungkin menekan "Isi data contoh" atau "Kosongkan data". Bila aplikasi berjalan tanpa Vercel Blob, data disimpan sementara di server dan dapat hilang (lihat label penyimpanan di dasbor konsultan).</td></tr>
+  <tr><td>Bagaimana menyiapkan demo kelas dengan cepat?</td><td>Masuk sebagai konsultan, klik <span class="btn">Isi data contoh</span>, lalu <span class="btn">Bagikan ringkasan ke peserta</span>. Semua halaman ringkasan, panduan, dan PDF langsung berisi data. Setelah selesai, klik <span class="btn">Kosongkan data</span>.</td></tr>
+  <tr><td>Bagaimana memperagakan alur dari nol?</td><td>Kosongkan data, lalu masuk sebagai <code>hendra</code> dan kirim penilaian diri, kemudian masuk sebagai <code>andi</code>, selesaikan modul, dan nilai Pak Hendra. Terakhir masuk sebagai <code>konsultan</code> untuk membuka dan membagikan ringkasan.</td></tr>
+  <tr><td>Apakah jawaban dikirim ke layanan AI?</td><td>Tidak. Jawaban hanya disimpan di penyimpanan privat aplikasi, dan PDF dibuat di peramban pengguna.</td></tr>
+</table>
+
+<!-- LAMPIRAN -->
+<h1>Lampiran: daftar pernyataan evaluasi</h1>
+<p>Komisaris menilai dengan kalimat "Saya ...", sedangkan pemegang saham menilai dengan kalimat yang sama dengan nama sapaan komisaris (misalnya "Pak Hendra ..."). Skala: 1 Belum terlihat, 2 Kadang-kadang, 3 Cukup, 4 Baik, 5 Sangat baik. Pemegang saham juga dapat memilih "Belum tahu".</p>
+<table>
+  <tr><th style="width:6%">No</th><th style="width:30%">Dimensi</th><th>Pernyataan (versi pemegang saham)</th></tr>
+  <tr><td>1</td><td>Pemahaman bisnis dan arah strategis</td><td>Memahami model bisnis, risiko utama, dan arah jangka panjang perusahaan.</td></tr>
+  <tr><td>2</td><td>Pemahaman bisnis dan arah strategis</td><td>Memberi masukan yang membantu direksi dalam keputusan strategis penting.</td></tr>
+  <tr><td>3</td><td>Pengawasan dan nasihat kepada direksi</td><td>Mengawasi kinerja direksi secara teratur (target, laporan keuangan, risiko) tanpa ikut menjalankan operasional sehari-hari.</td></tr>
+  <tr><td>4</td><td>Pengawasan dan nasihat kepada direksi</td><td>Mengajukan pertanyaan kritis dan meminta data ketika ada hal yang perlu diperjelas.</td></tr>
+  <tr><td>5</td><td>Keterlibatan dan kesiapan</td><td>Hadir dan siap (sudah membaca materi) dalam rapat dewan komisaris dan rapat gabungan dengan direksi.</td></tr>
+  <tr><td>6</td><td>Integritas dan tata kelola</td><td>Menjaga kerahasiaan perusahaan dan terbuka menyampaikan bila ada potensi benturan kepentingan.</td></tr>
+  <tr><td>7</td><td>Hubungan dengan pemegang saham</td><td>Berkomunikasi dengan pemegang saham secara terbuka dan mudah dipahami.</td></tr>
+  <tr><td>8</td><td>Hubungan dengan pemegang saham</td><td>Membantu generasi penerus keluarga memahami bisnis dan tata kelola perusahaan.</td></tr>
+  <tr><td>9</td><td>Khusus komisaris independen</td><td>Menyampaikan pandangan objektif, termasuk ketika berbeda dengan keinginan keluarga atau direksi.</td></tr>
+  <tr><td>10</td><td>Khusus komisaris independen</td><td>Menjaga independensi dan tidak terlihat memiliki hubungan yang dapat memengaruhi penilaiannya.</td></tr>
+  <tr><td>9</td><td>Khusus komisaris dari keluarga</td><td>Memisahkan kepentingan pribadi atau cabang keluarganya dari kepentingan perusahaan.</td></tr>
+  <tr><td>10</td><td>Khusus komisaris dari keluarga</td><td>Menjembatani aspirasi keluarga dengan kebutuhan perusahaan secara adil bagi semua pemegang saham.</td></tr>
+</table>
+<h3>Pertanyaan terbuka (versi pemegang saham)</h3>
+<ol>
+  <li>Kontribusi apa dari [nama komisaris] selama setahun terakhir yang paling Anda hargai?</li>
+  <li>Satu hal apa yang Anda harapkan dapat ditingkatkan [nama komisaris] tahun depan, dan dukungan apa yang bisa diberikan keluarga?</li>
+</ol>
+<div class="note">Isi pertanyaan, aturan rekomendasi, dan panduan sesi dalam aplikasi ini adalah draf prototipe dan perlu ditinjau oleh praktisi tata kelola perusahaan sebelum dipakai untuk klien nyata.</div>
+
+<script type="module" src="diagrams.js"></script>
+</body>
+</html>
