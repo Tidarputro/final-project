@@ -28,7 +28,7 @@ Aplikasi web untuk konsultan family business, pemegang saham keluarga, dan dewan
 4. Konsultan bisa mengisi data contoh atau mengosongkan data untuk demo.
 
 ## Penyimpanan
-Vercel Blob dengan akses privat (perlu env BLOB_READ_WRITE_TOKEN). Tanpa token, data disimpan di folder .data (uji lokal).
+Vercel Blob dengan akses privat (OIDC lewat BLOB_STORE_ID, atau token lama BLOB_READ_WRITE_TOKEN). Tanpa token, data disimpan di folder .data (uji lokal).
 Di Vercel tanpa token, data disimpan sementara di /tmp server (bisa hilang). Untuk penyimpanan tetap: buka proyek di Vercel > Storage > Create Database > Blob, pilih akses **Private**, hubungkan ke proyek, lalu deploy ulang.
 Sesi: cookie HttpOnly bertanda tangan HMAC, 8 jam. PDF dibuat di peramban (jsPDF dari CDN jsdelivr).
 
