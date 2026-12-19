@@ -1,6 +1,6 @@
 // Laporan PDF dibuat di peramban (tidak dikirim ke server mana pun).
 import { buildGuide } from './guide.js';
-import { TAGS } from './tags.js';
+import { TAGS, readiness, emptyStrengths, emptyPriorities } from './tags.js';
 
 const CDN = [
   'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',
@@ -79,9 +79,11 @@ export async function downloadPdf(summary, { viewer }) {
       { columnStyles: { 0: { cellWidth: 28 }, 1: { cellWidth: 70 }, 2: { cellWidth: 11, halign: 'center' }, 3: { cellWidth: 11, halign: 'center' }, 4: { cellWidth: 14, halign: 'center' } } });
 
     heading('Kekuatan yang perlu diapresiasi', 12);
-    bullets(s.strengths.length ? s.strengths.map(i => `${i.text} (Diri ${i.self}, PS ${i.avg})`) : ['Belum ada butir yang menonjol.']);
+    const rd = readiness(s);
+    if (rd.provisional) para(rd.provisional, 9, 'italic');
+    bullets(s.strengths.length ? s.strengths.map(i => `${i.text} (Diri ${i.self}, PS ${i.avg})`) : [emptyStrengths(s)]);
     heading('Prioritas pembahasan', 12);
-    bullets(s.priorities.length ? s.priorities.map(i => `${i.text} (Diri ${i.self}, PS ${i.avg}). ${i.tags.map(k => TAGS[k].advice).join(' ')}`) : ['Pandangan kedua sisi cukup selaras.']);
+    bullets(s.priorities.length ? s.priorities.map(i => `${i.text} (Diri ${i.self}, PS ${i.avg}). ${i.tags.map(k => TAGS[k].advice).join(' ')}`) : [emptyPriorities(s)]);
 
     heading('Jawaban terbuka', 12);
     for (const o of s.open) {
